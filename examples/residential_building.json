@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "name": "Riverside Residences",
+  "floors": [
+    {
+      "level": 0,
+      "name": "Ground floor",
+      "spaces": [
+        {
+          "id": "F0-S001",
+          "name": "Lobby",
+          "type": "office",
+          "width": 6.0,
+          "length": 5.0,
+          "x": -6.0,
+          "y": 0.0
+        },
+        {
+          "id": "F0-S002",
+          "name": "Bike Store",
+          "type": "storage",
+          "width": 4.0,
+          "length": 5.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "F0-S003",
+          "name": "Toilet",
+          "type": "toilet",
+          "width": 2.0,
+          "length": 2.5,
+          "x": 4.0,
+          "y": 0.0
+        },
+        {
+          "id": "F0-S004",
+          "name": "Plant Room",
+          "type": "storage",
+          "width": 2.0,
+          "length": 2.5,
+          "x": 4.0,
+          "y": 2.5
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "name": "Level 1",
+      "spaces": [
+        {
+          "id": "F1-S001",
+          "name": "Flat A1",
+          "type": "residential",
+          "width": 6.0,
+          "length": 5.0,
+          "x": -6.0,
+          "y": 0.0
+        },
+        {
+          "id": "F1-S002",
+          "name": "Flat B1",
+          "type": "residential",
+          "width": 6.0,
+          "length": 5.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "name": "Level 2",
+      "spaces": [
+        {
+          "id": "F2-S001",
+          "name": "Flat A2",
+          "type": "residential",
+          "width": 6.0,
+          "length": 5.0,
+          "x": -6.0,
+          "y": 0.0
+        },
+        {
+          "id": "F2-S002",
+          "name": "Flat B2",
+          "type": "residential",
+          "width": 6.0,
+          "length": 5.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ]
+}

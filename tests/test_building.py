@@ -206,6 +206,39 @@ class TestParseNumber(unittest.TestCase):
             self.assertIn("Width", str(caught.exception))
 
 
+class TestWizardInput(unittest.TestCase):
+    def test_floor_count(self):
+        self.assertEqual(bld.parse_floor_count(" 3 "), 3)
+        for text in ["", "0", "-1", "2.5", "abc", str(bld.MAX_FLOORS + 1)]:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                bld.parse_floor_count(text)
+
+    def test_space_counts_same_or_per_floor(self):
+        self.assertEqual(bld.parse_space_counts("4", 3), [4, 4, 4])
+        self.assertEqual(bld.parse_space_counts("4, 3, 0", 3), [4, 3, 0])
+
+    def test_space_counts_invalid(self):
+        for text in [
+            "",
+            "4, 3",
+            "a",
+            "-1",
+            "2.5",
+            "4,,3",
+            str(bld.MAX_SPACES_PER_FLOOR + 1),
+        ]:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                bld.parse_space_counts(text, 3)
+
+    def test_rename_building(self):
+        building = bld.create_building("Old")
+        bld.rename_building(building, " New ")
+        self.assertEqual(building["name"], "New")
+        with self.assertRaises(ValueError):
+            bld.rename_building(building, "")
+        self.assertEqual(building["name"], "New")
+
+
 class TestValidateBuilding(unittest.TestCase):
     def setUp(self):
         self.data = make_engineering_centre()

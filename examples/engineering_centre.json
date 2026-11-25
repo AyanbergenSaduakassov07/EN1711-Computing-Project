@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "name": "Engineering Centre",
+  "floors": [
+    {
+      "level": 0,
+      "name": "Ground floor",
+      "spaces": [
+        {
+          "id": "F0-S001",
+          "name": "Reception",
+          "type": "office",
+          "width": 6.0,
+          "length": 4.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "F0-S002",
+          "name": "Storage",
+          "type": "storage",
+          "width": 4.0,
+          "length": 4.0,
+          "x": 6.0,
+          "y": 0.0
+        },
+        {
+          "id": "F0-S003",
+          "name": "Classroom",
+          "type": "education",
+          "width": 8.0,
+          "length": 6.0,
+          "x": 0.0,
+          "y": 4.0
+        },
+        {
+          "id": "F0-S004",
+          "name": "Toilet",
+          "type": "toilet",
+          "width": 2.0,
+          "length": 6.0,
+          "x": 8.0,
+          "y": 4.0
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "name": "Level 1",
+      "spaces": [
+        {
+          "id": "F1-S001",
+          "name": "Office A",
+          "type": "office",
+          "width": 5.0,
+          "length": 10.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "F1-S002",
+          "name": "Office B",
+          "type": "office",
+          "width": 5.0,
+          "length": 7.0,
+          "x": 5.0,
+          "y": 0.0
+        },
+        {
+          "id": "F1-S003",
+          "name": "Toilet",
+          "type": "toilet",
+          "width": 5.0,
+          "length": 3.0,
+          "x": 5.0,
+          "y": 7.0
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "name": "Level 2",
+      "spaces": [
+        {
+          "id": "F2-S001",
+          "name": "Apartment A",
+          "type": "residential",
+          "width": 5.0,
+          "length": 10.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "F2-S002",
+          "name": "Apartment B",
+          "type": "residential",
+          "width": 5.0,
+          "length": 10.0,
+          "x": 5.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "",
+  "floors": [
+    {
+      "level": 0,
+      "name": "Ground floor",
+      "spaces": [
+        {"id": "F0-S001", "name": "Office", "type": "office", "width": -3, "length": 4, "x": 0, "y": 0},
+        {"id": "F0-S001", "name": "Garage", "type": "garage", "width": 5, "length": NaN, "x": 0, "y": 0}
+      ]
+    }
+  ]
+}

@@ -13,6 +13,8 @@ SPACE_FIELDS = ("name", "type", "width", "length", "x", "y")
 MAX_BUILDING_NAME = 80
 MAX_FLOOR_NAME = 40
 MAX_SPACE_NAME = 40
+MAX_FLOORS = 20
+MAX_SPACES_PER_FLOOR = 50
 
 
 # creating and changing a building
@@ -24,6 +26,13 @@ def create_building(name: str) -> dict:
     if errors:
         raise ValueError("\n".join(errors))
     return {"schema_version": SCHEMA_VERSION, "name": name.strip(), "floors": []}
+
+
+def rename_building(building: dict, name: str) -> None:
+    errors = validate_name(name, "Building name", MAX_BUILDING_NAME)
+    if errors:
+        raise ValueError("\n".join(errors))
+    building["name"] = name.strip()
 
 
 def add_floor(building: dict, name: str | None = None) -> dict:
@@ -97,7 +106,7 @@ def edit_space(building: dict, space_id: str, changes: dict) -> dict:
 def remove_space(building: dict, space_id: str) -> dict:
     """Remove a space from its floor and return it."""
     floor, space = find_space(building, space_id)
-    if space is None:
+    if floor is None or space is None:
         raise ValueError(f"Space {space_id} does not exist.")
     floor["spaces"].remove(space)
     return space
@@ -188,6 +197,36 @@ def parse_number(text: str, field: str) -> float:
     return value
 
 
+def parse_floor_count(text: str) -> int:
+    """Read the number of floors for a new building (1 to MAX_FLOORS)."""
+    text = text.strip()
+    if not text.isdecimal() or not 1 <= int(text) <= MAX_FLOORS:
+        raise ValueError(
+            f"Number of floors must be a whole number from 1 to {MAX_FLOORS}."
+        )
+    return int(text)
+
+
+def parse_space_counts(text: str, floor_count: int) -> list[int]:
+    """Read "4" (same on every floor) or "4, 3, 2" (one per floor) into a list of counts."""
+    parts = [part.strip() for part in text.split(",")]
+    if len(parts) == 1:
+        parts = parts * floor_count
+    if len(parts) != floor_count:
+        raise ValueError(
+            f"Enter one number for all floors, or {floor_count} numbers separated by commas."
+        )
+
+    counts = []
+    for part in parts:
+        if not part.isdecimal() or int(part) > MAX_SPACES_PER_FLOOR:
+            raise ValueError(
+                f"Spaces per floor must be whole numbers from 0 to {MAX_SPACES_PER_FLOOR}."
+            )
+        counts.append(int(part))
+    return counts
+
+
 def is_finite_number(value) -> bool:
     # bool is a subclass of int in Python, so True would otherwise count as 1
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -269,8 +308,12 @@ def validate_floor(floor, position: int) -> list[str]:
     if isinstance(level, bool) or not isinstance(level, int):
         errors.append(f"{where}: level must be a whole number.")
 
-    if floor.get("name") is not None:
-        errors += validate_name(floor["name"], f"{where} name", MAX_FLOOR_NAME)
+    # Floor names are optional; a default like "Level 2" is used when empty
+    name = floor.get("name") or ""
+    if not isinstance(name, str) or len(name.strip()) > MAX_FLOOR_NAME:
+        errors.append(
+            f"{where}: name must be text of at most {MAX_FLOOR_NAME} characters."
+        )
 
     spaces = floor.get("spaces")
     if not isinstance(spaces, list):

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "name": "Clash Demo",
+  "floors": [
+    {
+      "level": 0,
+      "name": "Ground floor",
+      "spaces": [
+        {
+          "id": "F0-S001",
+          "name": "Office A",
+          "type": "office",
+          "width": 6.0,
+          "length": 4.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "F0-S002",
+          "name": "Storage B",
+          "type": "storage",
+          "width": 4.0,
+          "length": 3.0,
+          "x": 4.0,
+          "y": 2.0
+        },
+        {
+          "id": "F0-S003",
+          "name": "Toilet C",
+          "type": "toilet",
+          "width": 2.0,
+          "length": 3.0,
+          "x": 10.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "name": "Level 1",
+      "spaces": [
+        {
+          "id": "F1-S001",
+          "name": "Classroom",
+          "type": "education",
+          "width": 8.0,
+          "length": 6.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "F1-S002",
+          "name": "Cupboard",
+          "type": "storage",
+          "width": 2.0,
+          "length": 2.0,
+          "x": 1.0,
+          "y": 1.0
+        },
+        {
+          "id": "F1-S003",
+          "name": "Toilet",
+          "type": "toilet",
+          "width": 2.0,
+          "length": 3.0,
+          "x": 8.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ]
+}
