@@ -39,11 +39,11 @@ Start with `.venv/bin/python main.py`. Point out the empty state and the greyed-
 2. Point at Toilet C. On Level 1, the toilet touches the classroom along an edge: "touching is not a clash."
 3. Select the Office A ↔ Storage B row in the Clashes list. Storage B is selected.
 4. Press **Resolve Selected Clash**. X becomes 6 and Y stays 2. Press **Apply**. The overlap disappears and the count drops from 2 to 1.
-5. Analysis → Run Clash Check shows the report for the remaining classroom/cupboard clash.
+5. Analysis → Run Clash Detection shows the report (Analysis → View Clash Results jumps back to it later) for the remaining classroom/cupboard clash.
 
 ## Stage 6 — 3D, statistics, export (1 min) — EN-01…03
 
-1. Click 3D Building and rotate it with the mouse. Tick Exploded 3D. Mention the 3 m storey height is an assumption.
+1. Click 3D Building and rotate it with the mouse. Tick Exploded 3D, then click a floor in the tree and tick Selected Floor Only (3D). Mention the 3 m storey height is an assumption.
 2. Click Statistics: area by type and by floor. While a clash exists, the note says overlaps are counted twice.
 3. File → Export View as PNG.
 

@@ -108,12 +108,26 @@ class TestOtherViews(unittest.TestCase):
         vis.draw_building_3d(ax, make_engineering_centre(), exploded=True)
         self.assertEqual(ax.get_zlim(), (0.0, 15.0))
 
+    def test_3d_single_floor_keeps_real_height(self):
+        ax = Figure().add_subplot(projection="3d")
+        vis.draw_building_3d(ax, make_engineering_centre(), only_level=1)
+        # Level 1 has 3 spaces; the full building height stays so its position is real
+        self.assertEqual(len(ax.collections), 3)
+        self.assertEqual(ax.get_zlim(), (0.0, 9.0))
+        self.assertEqual(len(ax.texts), 1)  # only that floor's label
+
+    def test_3d_labels_every_floor(self):
+        ax = Figure().add_subplot(projection="3d")
+        vis.draw_building_3d(ax, make_engineering_centre())
+        self.assertEqual(len(ax.texts), 3)
+
     def test_statistics_view(self):
         building = make_engineering_centre()
         fig = Figure()
         vis.draw_statistics(fig, building, summarise_building(building))
         self.assertEqual(len(fig.axes), 3)
-        type_bars = [p.get_height() for p in fig.axes[1].patches]
+        # Horizontal bars, so the area is the bar width
+        type_bars = [p.get_width() for p in fig.axes[1].patches]
         self.assertEqual(type_bars, [100.0, 109.0, 48.0, 27.0, 16.0])
 
     def test_summary_text_mentions_overlap_when_clashing(self):

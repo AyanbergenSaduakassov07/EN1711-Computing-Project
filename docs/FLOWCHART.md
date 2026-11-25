@@ -14,7 +14,7 @@ flowchart TD
     C -->|Building menu / properties panel| G[Add floor, add / edit / delete space, rename]
     C -->|View buttons| H[Plan / 3D / Statistics]
     C -->|Analysis| I[Clash check / resolve]
-    C -->|File > Quit or close window| J{Unsaved changes?}
+    C -->|File > Exit or close window| J{Unsaved changes?}
     D & E & F & G & H & I --> K[refresh: tree, canvas, properties, status]
     K --> C
     J -->|No| Z([Close])

@@ -29,6 +29,7 @@ from visualisation import draw_building_3d, draw_floor_plan, draw_statistics
 IS_MAC = sys.platform == "darwin"
 MOD = "Command" if IS_MAC else "Control"
 MOD_LABEL = "Cmd" if IS_MAC else "Ctrl"
+VIEWS = [("2D Floor Plan", "plan"), ("3D Building", "3d"), ("Statistics", "stats")]
 JSON_TYPES = [("SpatialStudio building", "*.json"), ("All files", "*.*")]
 DEFAULT_SPACE_SIZE = 4.0
 FORM_FIELDS = [
@@ -39,6 +40,11 @@ FORM_FIELDS = [
     ("x", "X (m)"),
     ("y", "Y (m)"),
 ]
+
+
+def form_text(value) -> str:
+    # 6.0 shows as "6", 2.5 stays "2.5"
+    return f"{value:g}" if isinstance(value, float) else str(value)
 
 
 class SpatialStudioApp:
@@ -55,6 +61,7 @@ class SpatialStudioApp:
 
         self.view = tk.StringVar(value="plan")
         self.exploded = tk.BooleanVar(value=False)
+        self.one_floor_3d = tk.BooleanVar(value=False)
         self.status = tk.StringVar()
         self.form_vars = {field: tk.StringVar() for field, _ in FORM_FIELDS}
         self.form_error = tk.StringVar()
@@ -72,62 +79,74 @@ class SpatialStudioApp:
     # building the window
 
     def build_menus(self):
-        menubar = tk.Menu(self.root)
         self.needs_building = []  # (menu, label) items disabled until a building exists
+        menubar = tk.Menu(self.root)
+        # Each item: (label, command, shortcut key, needs a building). None is a separator.
+        file_items = [
+            ("New Building…", self.new_building, "N", False),
+            ("Open…", self.open_file, "O", False),
+            None,
+            ("Save", self.save, "S", True),
+            ("Save As…", self.save_as, "Shift+S", True),
+            ("Export View as PNG…", self.export_png, "E", True),
+            None,
+            ("Exit", self.quit_app, "Q", False),
+        ]
+        building_items = [
+            ("Building Properties…", self.rename_building, None, True),
+            ("Add Floor", self.add_floor, None, True),
+            ("Add Space…", self.add_space, "D", True),
+            ("Edit Selected Space…", self.edit_space_dialog, None, True),
+            ("Remove Selected Space", self.delete_space, None, True),
+        ]
+        analysis_items = [
+            ("Run Clash Detection", self.run_clash_check, "K", True),
+            ("View Clash Results", self.view_clash_results, None, True),
+            ("Resolve Selected Clash", self.resolve_clash, None, True),
+        ]
+        help_items = [
+            ("How to Use", self.show_help, None, False),
+            ("About SpatialStudio", self.show_about, None, False),
+        ]
+        for label, menu in [
+            ("File", self.make_menu(menubar, file_items)),
+            ("Building", self.make_menu(menubar, building_items)),
+            ("View", self.build_view_menu(menubar)),
+            ("Analysis", self.make_menu(menubar, analysis_items)),
+            ("Help", self.make_menu(menubar, help_items)),
+        ]:
+            menubar.add_cascade(label=label, menu=menu)
+        self.root.config(menu=menubar)
 
-        def add(menu, label, command, key=None, needs_building=True):
+    def make_menu(self, menubar, items: list) -> tk.Menu:
+        menu = tk.Menu(menubar, tearoff=False)
+        for item in items:
+            if item is None:
+                menu.add_separator()
+                continue
+            label, command, key, needs_building = item
             accelerator = f"{MOD_LABEL}+{key}" if key else None
             menu.add_command(label=label, command=command, accelerator=accelerator)
             if needs_building:
                 self.needs_building.append((menu, label))
+        return menu
 
-        file_menu = tk.Menu(menubar, tearoff=False)
-        add(file_menu, "New Building…", self.new_building, "N", needs_building=False)
-        add(file_menu, "Open…", self.open_file, "O", needs_building=False)
-        file_menu.add_separator()
-        add(file_menu, "Save", self.save, "S")
-        add(file_menu, "Save As…", self.save_as, "Shift+S")
-        add(file_menu, "Export View as PNG…", self.export_png, "E")
-        file_menu.add_separator()
-        add(file_menu, "Quit", self.quit_app, "Q", needs_building=False)
-
-        building_menu = tk.Menu(menubar, tearoff=False)
-        add(building_menu, "Rename Building…", self.rename_building)
-        add(building_menu, "Add Floor", self.add_floor)
-        add(building_menu, "Add Space…", self.add_space, "D")
-        add(building_menu, "Delete Selected Space", self.delete_space)
-
-        view_menu = tk.Menu(menubar, tearoff=False)
-        for label, value in [
-            ("2D Floor Plan", "plan"),
-            ("3D Building", "3d"),
-            ("Statistics", "stats"),
-        ]:
-            view_menu.add_radiobutton(
+    def build_view_menu(self, menubar) -> tk.Menu:
+        menu = tk.Menu(menubar, tearoff=False)
+        for label, value in VIEWS:
+            menu.add_radiobutton(
                 label=label, value=value, variable=self.view, command=self.redraw
             )
-        view_menu.add_separator()
-        view_menu.add_checkbutton(
-            label="Exploded 3D", variable=self.exploded, command=self.redraw
-        )
+        menu.add_separator()
+        for label, variable in self.view_options():
+            menu.add_checkbutton(label=label, variable=variable, command=self.redraw)
+        return menu
 
-        analysis_menu = tk.Menu(menubar, tearoff=False)
-        add(analysis_menu, "Run Clash Check", self.run_clash_check, "K")
-        add(analysis_menu, "Resolve Selected Clash", self.resolve_clash)
-
-        help_menu = tk.Menu(menubar, tearoff=False)
-        add(help_menu, "How to Use", self.show_help, needs_building=False)
-        add(help_menu, "About SpatialStudio", self.show_about, needs_building=False)
-
-        for label, menu in [
-            ("File", file_menu),
-            ("Building", building_menu),
-            ("View", view_menu),
-            ("Analysis", analysis_menu),
-            ("Help", help_menu),
-        ]:
-            menubar.add_cascade(label=label, menu=menu)
-        self.root.config(menu=menubar)
+    def view_options(self) -> list:
+        return [
+            ("Exploded 3D", self.exploded),
+            ("Selected Floor Only (3D)", self.one_floor_3d),
+        ]
 
     def build_layout(self):
         ttk.Label(
@@ -159,17 +178,14 @@ class SpatialStudioApp:
         frame = ttk.Frame(parent, padding=4)
         bar = ttk.Frame(frame)
         bar.pack(fill="x")
-        for label, value in [
-            ("2D Floor Plan", "plan"),
-            ("3D Building", "3d"),
-            ("Statistics", "stats"),
-        ]:
+        for label, value in VIEWS:
             ttk.Radiobutton(
                 bar, text=label, value=value, variable=self.view, command=self.redraw
             ).pack(side="left", padx=4)
-        ttk.Checkbutton(
-            bar, text="Exploded 3D", variable=self.exploded, command=self.redraw
-        ).pack(side="left", padx=12)
+        for label, variable in self.view_options():
+            ttk.Checkbutton(
+                bar, text=label, variable=variable, command=self.redraw
+            ).pack(side="left", padx=(12, 0))
 
         self.figure = Figure(figsize=(7, 5), layout="constrained")
         self.canvas = FigureCanvasTkAgg(self.figure, master=frame)
@@ -185,7 +201,11 @@ class SpatialStudioApp:
 
     def build_side_panel(self, parent):
         frame = ttk.Frame(parent, padding=4)
+        self.build_properties(frame)
+        self.build_clash_panel(frame)
+        return frame
 
+    def build_properties(self, frame):
         props = ttk.LabelFrame(frame, text="Selected space", padding=6)
         props.pack(fill="x")
         self.space_id_label = ttk.Label(props, text="")
@@ -223,6 +243,7 @@ class SpatialStudioApp:
         )
         self.delete_button.pack(side="left", padx=6)
 
+    def build_clash_panel(self, frame):
         clash_frame = ttk.LabelFrame(frame, text="Clashes", padding=6)
         clash_frame.pack(fill="both", expand=True, pady=(8, 0))
         self.clash_list = ttk.Treeview(
@@ -240,7 +261,6 @@ class SpatialStudioApp:
         ttk.Button(
             clash_frame, text="Resolve Selected Clash", command=self.resolve_clash
         ).pack(fill="x", pady=(4, 0))
-        return frame
 
     def bind_keys(self):
         keys = {
@@ -325,10 +345,7 @@ class SpatialStudioApp:
             _, space = bld.find_space(self.building, self.selected_space_id)
 
         for field, _ in FORM_FIELDS:
-            value = "" if space is None else space[field]
-            self.form_vars[field].set(
-                f"{value:g}" if isinstance(value, float) else value
-            )
+            self.form_vars[field].set("" if space is None else form_text(space[field]))
         state = "normal" if space else "disabled"
         for field, widget in self.form_widgets.items():
             widget.configure(state="readonly" if field == "type" and space else state)
@@ -377,6 +394,7 @@ class SpatialStudioApp:
                 self.figure.add_subplot(projection="3d"),
                 self.building,
                 self.exploded.get(),
+                self.selected_level if self.one_floor_3d.get() else None,
             )
         elif self.view.get() == "stats":
             draw_statistics(
@@ -498,12 +516,34 @@ class SpatialStudioApp:
         texts = {field: var.get() for field, var in self.form_vars.items()}
         try:
             values = bld.parse_space_form(texts)
-            bld.edit_space(self.building, self.selected_space_id, values)
+            self.update_space(self.selected_space_id, values)
         except ValueError as error:
             self.form_error.set(str(error))
+
+    def edit_space_dialog(self):
+        """Edit the selected space in a pop-up form; the side panel does the same job."""
+        if not self.selected_space_id:
+            messagebox.showinfo(
+                "Edit space",
+                "Select a space in the tree or on the plan first.",
+                parent=self.root,
+            )
             return
+        _, space = bld.find_space(self.building, self.selected_space_id)
+        initial = {field: form_text(space[field]) for field, _ in FORM_FIELDS}
+        form = SpaceForm(self.root, f"Edit {space['id']}", initial)
+        if form.result is None:
+            return
+        try:
+            self.update_space(space["id"], form.result)
+        except ValueError as error:
+            messagebox.showerror("Edit space", str(error), parent=self.root)
+
+    def update_space(self, space_id: str, values: dict):
+        """Raises ValueError and changes nothing if the values are invalid."""
+        bld.edit_space(self.building, space_id, values)
         self.changed(
-            f"Updated {self.selected_space_id}. Clashes now: {len(find_clashes(self.building))}."
+            f"Updated {space_id}. Clashes now: {len(find_clashes(self.building))}."
         )
 
     def delete_space(self):
@@ -762,8 +802,21 @@ class SpatialStudioApp:
             + "\n".join(lines),
             parent=self.root,
         )
-        self.selected_clash = None
+        self.view_clash_results()
+
+    def view_clash_results(self):
+        """Select the first clash in the Clashes list and show it on the plan."""
+        if not self.clashes:
+            messagebox.showinfo(
+                "Clash results",
+                "No clashes found. Every space is clear.",
+                parent=self.root,
+            )
+            return
+        self.selected_clash = None  # so on_clash_select treats it as a new choice
         self.clash_list.selection_set("0")
+        self.clash_list.focus_set()
+        self.on_clash_select()
 
     def show_help(self):
         messagebox.showinfo(
@@ -773,7 +826,8 @@ class SpatialStudioApp:
             "3. Edit the selected space on the right and press Apply.\n"
             "4. Red hatched areas are clashes. Pick one in the Clashes list and press "
             "Resolve Selected Clash for a suggested move.\n"
-            "5. Switch to 3D or Statistics above the plot.\n\n"
+            "5. Switch to 3D or Statistics above the plot. In 3D, tick Selected Floor "
+            "Only to see one floor.\n\n"
             "All sizes are in metres. (x, y) is a space's bottom-left corner.",
             parent=self.root,
         )

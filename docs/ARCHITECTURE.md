@@ -178,7 +178,7 @@ Every draw function takes a matplotlib `Axes` and draws onto it; it never create
 | `draw_clashes(ax, clashes)` | red hatched semi-transparent intersection rectangles + area label |
 | `space_label(space, plan_span)` | "Name\nID\narea" for large rooms, ID only for small ones (full name always in properties panel) |
 | `cuboid_faces(space, z_bottom, height)` | 6 faces as lists of (x, y, z) corners — pure, unit-tested |
-| `draw_building_3d(ax, building, exploded=False)` | `Poly3DCollection` boxes per space, equal box aspect; exploded doubles the gap between floors |
+| `draw_building_3d(ax, building, exploded=False, only_level=None)` | `Poly3DCollection` boxes per space, equal box aspect, a label per storey; exploded adds a gap between floors; only_level draws one floor at its real height |
 | `draw_statistics(fig, building, summary)` | three panels: summary text, area by type, area by floor |
 | `summary_text(building, summary)` | the text panel, with a double-count note when clashes exist |
 

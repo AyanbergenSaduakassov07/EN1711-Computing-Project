@@ -28,6 +28,8 @@ Command: `.venv/bin/python -m unittest -v` (Python 3.14.4, macOS, matplotlib 3.1
 
 Result: **100 tests, 100 passed, 0 failed** (0.43 s).
 
+After fixes 1–4 (menu items, horizontal bar charts, single-floor 3D, shorter functions): **104 tests, 104 passed, 0 failed** (0.51 s), same command and machine. The clean-environment run below was not repeated.
+
 Clean-environment check: a fresh `uv venv` (Python 3.13.14) with only `pip install -r requirements.txt` also ran **100 / 100 passed**.
 
 Lint: `ruff check .` → no issues. Grep for `print(` and bare `except:` in all project `.py` files → no matches.
@@ -76,7 +78,8 @@ Dialogs and pop-ups cannot be clicked from the automated tests, so these need a 
 - [ ] Click spaces on the plan; zoom with the toolbar; clicks while zooming do not change the selection
 - [ ] Delete key on a selected space asks first; Backspace inside a text box only deletes text
 - [ ] Export View as PNG for plan, 3D and statistics; open the files
-- [ ] Rotate the 3D view with the mouse; Exploded 3D toggle
+- [ ] Rotate the 3D view with the mouse; Exploded 3D and Selected Floor Only (3D) toggles
+- [ ] Building → Edit Selected Space… pop-up; Analysis → View Clash Results
 - [ ] Resize the window to its minimum and to 1366 × 768; nothing is cut off
 - [ ] Keyboard shortcuts: Cmd/Ctrl + N, O, S, Shift+S, E, D, K
 

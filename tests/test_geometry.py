@@ -182,7 +182,13 @@ class TestSuggestResolution(unittest.TestCase):
 
     def test_suggestion_always_removes_the_overlap(self):
         a = room(0, 0, 10, 10)
-        for b in [room(9, 3, 4, 2), room(-3, 3, 4, 2), room(3, 9, 2, 4), room(3, -3, 2, 4), room(4, 4, 1, 1)]:
+        for b in [
+            room(9, 3, 4, 2),
+            room(-3, 3, 4, 2),
+            room(3, 9, 2, 4),
+            room(3, -3, 2, 4),
+            room(4, 4, 1, 1),
+        ]:
             with self.subTest(b=b):
                 moved = dict(b, **geo.suggest_resolution(a, b))
                 self.assertIsNone(geo.calculate_overlap(a, moved))

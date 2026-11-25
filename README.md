@@ -47,7 +47,7 @@ Example files in `examples/`:
 .venv/bin/python -m unittest -v
 ```
 
-100 tests: building model, geometry and clashes, storage, drawing (Agg backend), plus a smoke test that drives the real window while it is hidden. Results are in `docs/TEST_RESULTS.md`.
+104 tests: building model, geometry and clashes, storage, drawing (Agg backend), plus a smoke test that drives the real window while it is hidden. Results are in `docs/TEST_RESULTS.md`.
 
 ## Project layout
 

@@ -61,12 +61,39 @@ class TestMainWindow(unittest.TestCase):
         self.assertEqual(self.app.building["floors"][0]["spaces"][0]["width"], 6.0)
         self.assertFalse(self.app.unsaved)
 
+    def test_edit_space_dialog_applies_form_result(self):
+        self.app.load_path(EXAMPLES / "engineering_centre.json")
+        self.app.selected_space_id = "F0-S001"
+        result = {
+            "name": "Lobby",
+            "type": "office",
+            "width": 5.0,
+            "length": 4.0,
+            "x": 0.0,
+            "y": 0.0,
+        }
+        fake_form = mock.Mock(result=result)
+        with mock.patch("ui.SpaceForm", return_value=fake_form):
+            self.app.edit_space_dialog()
+        space = self.app.building["floors"][0]["spaces"][0]
+        self.assertEqual((space["name"], space["width"]), ("Lobby", 5.0))
+        self.assertTrue(self.app.unsaved)
+
+    def test_view_clash_results_selects_first_clash(self):
+        self.app.load_path(EXAMPLES / "building_with_clashes.json")
+        self.app.view.set("stats")
+        self.app.view_clash_results()
+        self.assertEqual(self.app.selected_clash, 0)
+        self.assertEqual(self.app.view.get(), "plan")
+        self.assertEqual(self.app.clash_list.selection(), ("0",))
+
     def test_every_view_draws(self):
         self.app.load_path(EXAMPLES / "engineering_centre.json")
         for view in ["3d", "stats", "plan"]:
             self.app.view.set(view)
             self.app.redraw()
         self.app.exploded.set(True)
+        self.app.one_floor_3d.set(True)
         self.app.view.set("3d")
         self.app.redraw()
         self.assertEqual(len(self.app.figure.axes), 1)
