@@ -1,6 +1,6 @@
-# SpatialStudio — Flowcharts (initial, Phase 0)
+# SpatialStudio — Flowcharts
 
-Updated to match the final program in Phase 7.
+Updated to match the final program (2026-11-25).
 
 ## 1. Program navigation
 
@@ -8,18 +8,20 @@ Updated to match the final program in Phase 7.
 flowchart TD
     A([Start: python main.py]) --> B[Open main window, empty state]
     B --> C{Menu choice}
-    C -->|File > New| D[New building wizard]
+    C -->|File > New Building| D[New building wizard]
     C -->|File > Open| E[Load building]
     C -->|File > Save / Save as| F[Save building]
-    C -->|Building > Add/Edit/Remove| G[Space management]
-    C -->|View| H[Plan / 3D / Statistics tab]
-    C -->|Analysis| I[Clash detection]
-    C -->|File > Exit| J{Unsaved changes?}
+    C -->|Building menu / properties panel| G[Add floor, add / edit / delete space, rename]
+    C -->|View buttons| H[Plan / 3D / Statistics]
+    C -->|Analysis| I[Clash check / resolve]
+    C -->|File > Quit or close window| J{Unsaved changes?}
     D & E & F & G & H & I --> K[refresh: tree, canvas, properties, status]
     K --> C
     J -->|No| Z([Close])
     J -->|Yes| L{Save / Don't save / Cancel}
-    L -->|Save| F2[Save] --> Z
+    L -->|Save| F2{Saved?}
+    F2 -->|Yes| Z
+    F2 -->|No / cancelled| C
     L -->|Don't save| Z
     L -->|Cancel| C
 ```
@@ -46,9 +48,8 @@ flowchart TD
     A([For each floor]) --> B([For each space on floor])
     B --> C[/SpaceForm prefilled: name, type, width, length, x, y/]
     C --> D{Cancel?}
-    D -->|Yes| Q{Keep spaces entered so far?}
-    Q --> Y([Stop wizard])
-    D -->|No| E[parse_number + validate_space_fields]
+    D -->|Yes| Q[Keep spaces entered so far, tell user to use Add Space] --> Y([Stop wizard])
+    D -->|No| E[parse_space_form: parse_number + validate_space_fields]
     E --> F{Errors?}
     F -->|Yes| G[Show messages in form] --> C
     F -->|No| H[add_space: assign ID F level - S nnn]
@@ -122,4 +123,21 @@ flowchart TD
     F -->|No| G[Apply change to building]
     E & E2 --> H[Show messages, keep form open, building unchanged]
     G --> I[Mark unsaved, re-run clashes, refresh]
+```
+
+## 7. Resolving a clash
+
+```mermaid
+flowchart TD
+    A([Clash row selected]) --> B[Jump to floor, select space B, show overlap in status bar]
+    B --> C[Resolve Selected Clash]
+    C --> D[suggest_resolution a, b: distances to clear a moving right, left, up, down]
+    D --> E[Pick the smallest; ties go right]
+    E --> F[/Fill X and Y in properties panel/]
+    F --> G{User presses Apply?}
+    G -->|No| H([Nothing changes])
+    G -->|Yes| I[parse_space_form + edit_space]
+    I --> J{Valid?}
+    J -->|No| K[Red message, building unchanged]
+    J -->|Yes| L[changed: unsaved, find_clashes again, redraw]
 ```

@@ -17,3 +17,8 @@
 | D-13 | In-place edits with validate-before-apply; load returns a fresh dict | Simple for the developer to follow; still no partial updates or state loss | Fully immutable model (more copying code to explain) |
 | D-14 | unittest, not pytest | Specified; stdlib | pytest |
 | D-15 | Clash check re-runs after every change | Instant at this size; results never stale | Manual-only runs |
+| D-16 | Dialogs in `dialogs.py`; editing an existing space in the side panel, not a pop-up | `ui.py` passed 700 lines; the plan stays visible while editing | One SpaceForm for add and edit |
+| D-17 | Clash "resolve" only *suggests* X/Y (smallest move of space B clear of A); the user presses Apply | The user stays in control and sees the numbers; one small pure function, unit-tested | Auto-moving spaces (can create new clashes silently), drag-and-drop (much more code) |
+| D-18 | Floor names optional in files; a default ("Ground floor", "Level n") is shown | Hand-written files often omit them; nothing depends on the name | Rejecting files without names |
+| D-19 | Plan click picks the smallest space under the cursor | A space fully inside another (cupboard in classroom) is otherwise unselectable | Topmost-drawn space |
+| D-20 | View switch = radio buttons over one Figure, not a ttk.Notebook with three canvases | One canvas and toolbar; each redraw starts from `figure.clear()` | Notebook with three Figures |

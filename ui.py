@@ -251,8 +251,10 @@ class SpatialStudioApp:
             "e": self.export_png,
             "d": self.add_space,
             "k": self.run_clash_check,
-            "q": self.quit_app,
         }
+        if not IS_MAC:
+            # On macOS Cmd+Q already goes to tk::mac::Quit; binding it too would quit twice
+            keys["q"] = self.quit_app
         for key, command in keys.items():
             self.root.bind_all(
                 f"<{MOD}-{key}>",
@@ -476,7 +478,13 @@ class SpatialStudioApp:
 
     def on_delete_key(self, event):
         # Backspace inside a text box must still delete text, not the space
+        # and keys pressed inside a pop-up dialog belong to that dialog
         if isinstance(event.widget, (tk.Entry, ttk.Entry, ttk.Combobox, tk.Text)):
+            return None
+        # Tk passes a plain string for internal widgets such as menu copies
+        if not hasattr(event.widget, "winfo_toplevel"):
+            return None
+        if str(event.widget.winfo_toplevel()) != str(self.root):
             return None
         if self.selected_space_id:
             self.delete_space()

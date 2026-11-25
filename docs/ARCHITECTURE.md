@@ -1,6 +1,6 @@
 # SpatialStudio — Architecture
 
-Status: Phase 0 proposal, awaiting developer approval. Nothing implemented yet.
+Status: implemented (Phases 1–6, 2026-11-25). Sections below describe the final code.
 
 ## 1. Final technology stack
 
@@ -17,7 +17,7 @@ Status: Phase 0 proposal, awaiting developer approval. Nothing implemented yet.
 
 Not used: numpy (matplotlib pulls it in, but our code does not need it), pandas, any web stack, databases, classes for the data model.
 
-## 2. Module structure (6 source files)
+## 2. Module structure (7 source files)
 
 ```text
 SpatialStudio/
@@ -25,13 +25,14 @@ SpatialStudio/
 ├── building.py        # data model: create/add/edit/remove, IDs, input parsing, validation
 ├── geometry.py        # area, bounds, overlap, clash detection, building statistics
 ├── storage.py         # save/load JSON (atomic write, validate before accept)
-├── visualisation.py   # draw 2D floor plan, clash overlay, 3D model, area chart onto a given Axes
-├── ui.py              # Tkinter app window + one reusable space form dialog
+├── visualisation.py   # draw 2D floor plan, clash overlay, 3D model, statistics onto a given Axes/Figure
+├── dialogs.py         # NewBuildingDialog and SpaceForm (tkinter.simpledialog.Dialog)
+├── ui.py              # SpatialStudioApp: menus, tree, plot, properties, clash list, files
 ├── examples/          # engineering_centre.json, residential_building.json,
 │                      # building_with_clashes.json, invalid_building.json
-├── tests/             # test_building.py, test_geometry.py, test_storage.py, test_visualisation.py
+├── tests/             # test_building, test_geometry, test_storage, test_visualisation, test_ui_smoke
 ├── docs/
-├── requirements.txt   # matplotlib==<pinned>
+├── requirements.txt   # matplotlib==3.11.2
 ├── README.md
 └── .gitignore
 ```
@@ -41,17 +42,18 @@ Changes from the original proposal:
 - `constants.py` dropped: space types live in `building.py`, colours in `visualisation.py` — each constant sits next to the only code that uses it.
 - `validation.py` dropped: validation is part of the data model (`building.py`). `storage.py` calls `validate_building()` before accepting a file.
 - Analytics goes in `geometry.py` because it needs `calculate_area()` and `find_clashes()`; this keeps `building.py` free of imports from other project modules.
-- `ui.py` may grow past ~700 lines. If so, the dialog class moves to `dialogs.py`. Decide at Phase 5, not now.
+- `ui.py` reached ~780 lines, so the two dialog classes moved to `dialogs.py` (D-16).
 
 ### Dependency direction (no cycles)
 
 ```text
-main.py → ui.py → storage.py ──→ building.py
+main.py → ui.py → dialogs.py ──→ building.py
+                → storage.py ──→ building.py
                 → visualisation.py → geometry.py → building.py
                 → geometry.py
 ```
 
-`building.py` imports nothing from the project. Only `ui.py` imports tkinter. Only `visualisation.py` (and `ui.py` for the canvas widget) import matplotlib. Every module except `ui.py` is testable without a window.
+`building.py` imports nothing from the project. Only `ui.py` and `dialogs.py` import tkinter. Only `visualisation.py` (and `ui.py` for the canvas widget) import matplotlib. Every module except `ui.py` and `dialogs.py` is testable without a window; `ui.py` has a hidden-window smoke test.
 
 ## 3. Data model
 
@@ -99,7 +101,7 @@ ID generation: `next_space_id(floor)` = highest existing number on that floor + 
 - left = x, right = x + width, bottom = y, top = y + length.
 - area = width × length, perimeter = 2 × (width + length).
 - Width runs along X, length along Y.
-- 3D: z = level × 3.0 m (`FLOOR_HEIGHT`, a documented modelling assumption, not building data).
+- 3D: z = level × 3.0 m (`STOREY_HEIGHT` in visualisation.py, a documented modelling assumption, not building data).
 
 ### Clash rule and tolerance
 
@@ -124,6 +126,7 @@ Signatures are the contract for implementation. Errors: validation functions **r
 |---|---|---|
 | `SPACE_TYPES` | tuple of 5 str | the five mandatory classifications |
 | `create_building(name)` | building dict, no floors | validates name |
+| `rename_building(building, name)` | `None` | validates name |
 | `add_floor(building, name=None)` | new floor dict | level = highest + 1 (0 for first) |
 | `add_space(building, level, name, space_type, width, length, x, y)` | new space dict | validates, assigns ID |
 | `edit_space(building, space_id, changes)` | updated space | `changes` is a dict of fields; validates the merged result **before** applying, so a failed edit changes nothing; `id` cannot change |
@@ -133,6 +136,8 @@ Signatures are the contract for implementation. Errors: validation functions **r
 | `next_space_id(floor)` | str | |
 | `floor_label(floor)` | str | floor name or "Ground floor"/"Level n" |
 | `parse_number(text, field)` | float | `ValueError` on empty, non-numeric, NaN, inf; used by every UI input |
+| `parse_space_form(texts)` | dict of checked values | parses the six form strings; `ValueError` lists every problem at once |
+| `parse_floor_count(text)` / `parse_space_counts(text, floor_count)` | int / list[int] | wizard input: 1–20 floors; "4" or "4, 3, 0" spaces (0–50 each) |
 | `validate_space_fields(name, space_type, width, length, x, y)` | list[str] | shared by add, edit, load |
 | `validate_building(data)` | list[str] | full structure check for loaded files: types, schema version, duplicate levels/IDs, every space |
 
@@ -146,6 +151,8 @@ Signatures are the contract for implementation. Errors: validation functions **r
 | `calculate_overlap(a, b)` | `None` or `{"x", "y", "width", "length", "area"}` (intersection rectangle) |
 | `find_floor_clashes(floor)` | list of clash dicts: `level, space_a, space_b, name_a, name_b, x, y, width, length, area` |
 | `find_clashes(building)` | all clashes, floor by floor |
+| `clashing_space_ids(clashes)` | set of space IDs involved in any clash (tree colouring) |
+| `suggest_resolution(a, b)` | `{"x", "y"}`: the smallest move of b (right, left, up or down) that clears a; ties go right |
 | `summarise_building(building)` | dict: floor/space counts, summed area, area per floor, area and % per type, largest/smallest/average space, clash count, total pairwise overlap area |
 
 `summarise_building` reports **summed room area** and labels it as such. It does not claim a footprint or net floor area. Computing true occupied area (rectangle union) is out of scope; when clashes exist the UI shows "summed area may double-count overlapping regions".
@@ -165,20 +172,25 @@ Every draw function takes a matplotlib `Axes` and draws onto it; it never create
 
 | Function | Purpose |
 |---|---|
-| `SPACE_COLOURS`, `CLASH_COLOUR` | palette |
+| `TYPE_COLOURS`, `CLASH_COLOUR`, `STOREY_HEIGHT` | palette, 3 m storey assumption |
+| `plan_limits(spaces)` | axis limits with a margin; 0–10 m for an empty floor |
 | `draw_floor_plan(ax, building, level, clashes=(), selected_id=None)` | rectangles, labels, legend, axes in m, equal aspect, auto limits with margin, title "Building — Floor" |
 | `draw_clashes(ax, clashes)` | red hatched semi-transparent intersection rectangles + area label |
-| `space_label(space, plan_span)` | "Name\nID" for large rooms, ID only for small ones (full name always in properties panel) |
+| `space_label(space, plan_span)` | "Name\nID\narea" for large rooms, ID only for small ones (full name always in properties panel) |
 | `cuboid_faces(space, z_bottom, height)` | 6 faces as lists of (x, y, z) corners — pure, unit-tested |
-| `draw_building_3d(ax, building, exploded=False, only_level=None)` | `Poly3DCollection` boxes per space, equal box aspect |
-| `draw_area_chart(ax, summary)` | horizontal bar chart of area by type |
+| `draw_building_3d(ax, building, exploded=False)` | `Poly3DCollection` boxes per space, equal box aspect; exploded doubles the gap between floors |
+| `draw_statistics(fig, building, summary)` | three panels: summary text, area by type, area by floor |
+| `summary_text(building, summary)` | the text panel, with a double-count note when clashes exist |
 
 ### ui.py
 
-Two classes, justified by Tk needing persistent widget state and callbacks:
+Classes only where Tk needs persistent widget state and callbacks:
 
-- `SpatialStudioApp` — holds `building`, `file_path`, `unsaved_changes`, `selected_level`, `selected_space_id`, `view_mode`. Methods: menu/layout builders, `refresh()` (tree, canvas, properties, status bar all redraw from the building dict — single source of truth), file commands, building commands, `run_clash_check()`, `confirm_discard_changes()`.
-- `SpaceForm` — one `Toplevel` dialog for new-building wizard steps, Add Space and Edit Space. Validates via `parse_number` and `validate_space_fields`; shows errors inline; returns a dict or `None` on cancel.
+- `ui.SpatialStudioApp` — holds `building`, `file_path`, `unsaved`, `selected_level`, `selected_space_id`, `selected_clash`, `clashes`, and Tk variables for the view, the exploded switch, the status bar and the properties form. `refresh()` recomputes clashes and rebuilds tree, form, clash list, plot and status from the building dict (single source of truth); `changed(message)` marks unsaved work and calls it. Commands: new building + wizard, open/`load_path`, save/save as/`save_to`, export PNG, add floor, add/apply/delete space, rename, run clash check, resolve clash, quit.
+- `dialogs.NewBuildingDialog` — name, floor count, spaces per floor; result `(name, counts)`.
+- `dialogs.SpaceForm` — used by the wizard and Add Space (with a floor picker). Validates with `parse_space_form`; errors in red; result is a dict or `None` on cancel.
+
+Editing an existing space happens in the properties panel, not a dialog, so the plan stays visible while you change numbers.
 
 ## 6. UI structure
 
@@ -201,12 +213,14 @@ Two classes, justified by Tk needing persistent widget state and callbacks:
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Empty state (no building): canvas shows "Create a new building (Ctrl+N) or open one (Ctrl+O)"; building-only menu items disabled.
+- The view switch is a row of radio buttons above the plot (also in the View menu), not notebook tabs: one Figure is reused for all three views.
+- Empty state (no building): canvas shows "No building open. File → New Building (Cmd/Ctrl+N) or File → Open (Cmd/Ctrl+O)"; building-only menu items disabled.
 - Selecting a floor in the tree → plan of that floor. Selecting a space → its floor plan, space outlined thick, properties filled.
-- Selecting a clash row → jump to its floor and highlight both spaces.
+- Selecting a clash row → jump to its floor, select the second space (space B) and say the overlap in the status bar. "Resolve Selected Clash" fills X/Y with `suggest_resolution`; the user checks and presses Apply.
+- Clicking the plan selects the smallest space under the cursor (so a cupboard inside a classroom can be picked); clicks while zoom/pan is active are ignored.
 - Clash check runs automatically after every change (it is instant for these sizes); the Analysis menu item also triggers it explicitly for the demo.
 - Window title shows `*` when unsaved. Close / New / Open ask Save / Don't save / Cancel.
-- Keyboard shortcuts: Ctrl+N/O/S, Delete removes selected space (with confirmation).
+- Keyboard shortcuts (Cmd on macOS, Ctrl elsewhere): N new, O open, S save, Shift+S save as, E export, D add space, K clash check, Q quit. Delete/Backspace removes the selected space (with confirmation) unless the cursor is in a text box.
 - Palette: residential green, office blue, education amber, toilet slate, storage purple, clash red; muted fills (alpha ≈ 0.55), dark edges.
 
 No terminal fallback (see DECISIONS D-04).
