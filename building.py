@@ -197,6 +197,36 @@ def parse_number(text: str, field: str) -> float:
     return value
 
 
+NUMBER_LABELS = {"width": "Width", "length": "Length", "x": "X", "y": "Y"}
+
+
+def parse_space_form(texts: dict) -> dict:
+    """Turn the text typed into a space form into checked values.
+
+    Raises ValueError listing every problem at once, so the user can fix them together.
+    """
+    values = {"name": texts["name"].strip(), "type": texts["type"].strip().lower()}
+    errors = []
+    for field, label in NUMBER_LABELS.items():
+        try:
+            values[field] = parse_number(texts[field], label)
+        except ValueError as error:
+            errors.append(str(error))
+            values[field] = 1.0  # placeholder so the other checks can still run
+
+    errors += validate_space_fields(
+        values["name"],
+        values["type"],
+        values["width"],
+        values["length"],
+        values["x"],
+        values["y"],
+    )
+    if errors:
+        raise ValueError("\n".join(errors))
+    return values
+
+
 def parse_floor_count(text: str) -> int:
     """Read the number of floors for a new building (1 to MAX_FLOORS)."""
     text = text.strip()

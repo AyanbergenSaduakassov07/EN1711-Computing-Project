@@ -174,6 +174,20 @@ class TestFloorClashes(unittest.TestCase):
         self.assertEqual([c["area"] for c in clashes], [4.0, 4.0])
 
 
+class TestSuggestResolution(unittest.TestCase):
+    def test_reference_scenario_moves_storage_right(self):
+        office_a = room(0, 0, 6, 4)
+        storage_b = room(4, 2, 4, 3)
+        self.assertEqual(geo.suggest_resolution(office_a, storage_b), {"x": 6, "y": 2})
+
+    def test_suggestion_always_removes_the_overlap(self):
+        a = room(0, 0, 10, 10)
+        for b in [room(9, 3, 4, 2), room(-3, 3, 4, 2), room(3, 9, 2, 4), room(3, -3, 2, 4), room(4, 4, 1, 1)]:
+            with self.subTest(b=b):
+                moved = dict(b, **geo.suggest_resolution(a, b))
+                self.assertIsNone(geo.calculate_overlap(a, moved))
+
+
 class TestSummary(unittest.TestCase):
     def test_engineering_centre_statistics(self):
         summary = geo.summarise_building(make_engineering_centre())

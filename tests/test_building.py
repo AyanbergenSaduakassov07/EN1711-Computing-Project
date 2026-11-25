@@ -206,6 +206,23 @@ class TestParseNumber(unittest.TestCase):
             self.assertIn("Width", str(caught.exception))
 
 
+class TestParseSpaceForm(unittest.TestCase):
+    def test_valid_form(self):
+        texts = {"name": " Lab ", "type": "Education", "width": "8", "length": "6.5", "x": "-2", "y": "0"}
+        self.assertEqual(
+            bld.parse_space_form(texts),
+            {"name": "Lab", "type": "education", "width": 8.0, "length": 6.5, "x": -2.0, "y": 0.0},
+        )
+
+    def test_every_problem_reported_at_once(self):
+        texts = {"name": "", "type": "garage", "width": "-1", "length": "abc", "x": "", "y": "nan"}
+        with self.assertRaises(ValueError) as caught:
+            bld.parse_space_form(texts)
+        message = str(caught.exception)
+        for expected in ["Space name", "Type", "Width must be greater", "Length must be a number", "X is required", "Y must be a finite"]:
+            self.assertIn(expected, message)
+
+
 class TestWizardInput(unittest.TestCase):
     def test_floor_count(self):
         self.assertEqual(bld.parse_floor_count(" 3 "), 3)

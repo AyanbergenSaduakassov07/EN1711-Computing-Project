@@ -133,3 +133,21 @@ def summarise_building(building: dict) -> dict:
         "clash_count": len(clashes),
         "overlap_area": sum(clash["area"] for clash in clashes),
     }
+
+
+def suggest_resolution(a: dict, b: dict) -> dict:
+    """Smallest move of space b (left, right, down or up) that ends its clash with a.
+
+    Returns the new {"x", "y"} for b. For Office A (0,0 6x4) and Storage B (4,2 4x3)
+    this is {"x": 6, "y": 2}: 2 m to the right.
+    """
+    a_left, a_bottom, a_right, a_top = get_bounds(a)
+    b_left, b_bottom, b_right, b_top = get_bounds(b)
+    moves = [
+        (a_right - b_left, {"x": a_right, "y": b["y"]}),  # right
+        (b_right - a_left, {"x": a_left - b["width"], "y": b["y"]}),  # left
+        (a_top - b_bottom, {"x": b["x"], "y": a_top}),  # up
+        (b_top - a_bottom, {"x": b["x"], "y": a_bottom - b["length"]}),  # down
+    ]
+    # min keeps the first of equal moves, so right wins a tie
+    return min(moves, key=lambda move: move[0])[1]
