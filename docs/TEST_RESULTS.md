@@ -84,3 +84,7 @@ Dialogs and pop-ups cannot be clicked from the automated tests, so these need a 
 - [ ] Keyboard shortcuts: Cmd/Ctrl + N, O, S, Shift+S, E, D, K
 
 Unresolved failures: none in automated tests.
+
+## Final check (2026-12-18)
+
+Fresh `uv venv` with `pip install -r requirements.txt` (Python 3.13.14, macOS), then `.venv/bin/python -m unittest`: **104 tests, 104 passed, 0 failed**. Every function and class has a docstring.
