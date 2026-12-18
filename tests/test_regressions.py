@@ -28,10 +28,6 @@ class TestDollarInName(unittest.TestCase):
         draw_floor_plan(Figure().add_subplot(), site, 0)  # raised ValueError before
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestCountLimits(unittest.TestCase):
     """The floor and space limits must hold however the building is made."""
 
@@ -73,3 +69,15 @@ class TestResolutionAvoidsOthers(unittest.TestCase):
         }  # sits where the right move lands
         self.assertEqual(suggest_resolution(a, b), {"x": 6, "y": 2})
         self.assertNotEqual(suggest_resolution(a, b, [wall]), {"x": 6, "y": 2})
+
+
+class TestNullSpaces(unittest.TestCase):
+    def test_spaces_null_is_an_error_not_a_crash(self):
+        building = bld.create_building("Null")
+        bld.add_floor(building)
+        building["floors"][0]["spaces"] = None
+        self.assertTrue(bld.validate_building(building))
+
+
+if __name__ == "__main__":
+    unittest.main()

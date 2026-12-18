@@ -117,7 +117,9 @@ class SpaceForm(simpledialog.Dialog):
 
         if self.floors:
             # The level in front keeps labels unique even if two floors share a name
-            labels = [f"{floor['level']}: {floor_label(floor)}" for floor in self.floors]
+            labels = [
+                f"{floor['level']}: {floor_label(floor)}" for floor in self.floors
+            ]
             levels = [floor["level"] for floor in self.floors]
             position = levels.index(self.level) if self.level in levels else 0
             self.floor_var.set(labels[position])

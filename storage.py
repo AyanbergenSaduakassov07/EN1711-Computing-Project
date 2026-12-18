@@ -52,9 +52,7 @@ def load_building(path: str | Path) -> dict:
 
     errors = validate_building(data)
     if errors:
-        raise ValueError(
-            format_errors("The file is not a valid building:", errors)
-        )
+        raise ValueError(format_errors("The file is not a valid building:", errors))
 
     return clean_copy(data)
 
@@ -76,7 +74,9 @@ def clean_copy(data: dict) -> dict:
                     "y": float(space["y"]),
                 }
             )
-        floor_name = (floor.get("name") or "").strip() or default_floor_name(floor["level"])
+        floor_name = (floor.get("name") or "").strip() or default_floor_name(
+            floor["level"]
+        )
         floors.append({"level": floor["level"], "name": floor_name, "spaces": spaces})
 
     return {

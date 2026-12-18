@@ -361,7 +361,8 @@ def validate_floor(floor, position: int) -> list[str]:
     spaces = floor.get("spaces")
     if not isinstance(spaces, list):
         errors.append(f"{where}: spaces must be a list.")
-    elif len(spaces) > MAX_SPACES_PER_FLOOR:
+        return errors
+    if len(spaces) > MAX_SPACES_PER_FLOOR:
         errors.append(f"{where}: at most {MAX_SPACES_PER_FLOOR} spaces per floor.")
         return errors
 

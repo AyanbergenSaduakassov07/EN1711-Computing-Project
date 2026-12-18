@@ -9,10 +9,21 @@
     "schema_version": 1,
     "name": "Engineering Centre",
     "floors": [
-        {"level": 0, "name": "Ground floor", "spaces": [
-            {"id": "F0-S001", "name": "Reception", "type": "office",
-             "width": 6.0, "length": 4.0, "x": 0.0, "y": 0.0},
-        ]},
+        {
+            "level": 0,
+            "name": "Ground floor",
+            "spaces": [
+                {
+                    "id": "F0-S001",
+                    "name": "Reception",
+                    "type": "office",
+                    "width": 6.0,
+                    "length": 4.0,
+                    "x": 0.0,
+                    "y": 0.0,
+                },
+            ],
+        },
     ],
 }
 ```
@@ -51,7 +62,7 @@ text boxes ──parse_number──► floats ──add_space──► build_spa
    errors = []
    if width <= 0:
        errors.append("Width must be greater than 0.")
-   return errors        # [] means valid
+   return errors  # [] means valid
    ```
 2. **Raising `ValueError` with a message** — callers decide how to show it.
    ```python
@@ -60,13 +71,13 @@ text boxes ──parse_number──► floats ──add_space──► build_spa
    ```
 3. **Two traps in numbers:** `float("nan")` works, and `True` counts as an `int`.
    ```python
-   isinstance(True, int)        # True!
+   isinstance(True, int)  # True!
    math.isfinite(float("inf"))  # False
    ```
 4. **Validate a copy, then write** (`edit_space`):
    ```python
-   merged = dict(space)      # copy
-   merged.update(changes)    # apply changes to the copy only
+   merged = dict(space)  # copy
+   merged.update(changes)  # apply changes to the copy only
    checked = build_space(...)  # raises if invalid -> original untouched
    space.update(checked)
    ```

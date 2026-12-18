@@ -587,7 +587,11 @@ class BuildingApp:
 
     def add_floor(self):
         """Add a floor and show it on the plan."""
-        floor = bld.add_floor(self.building)
+        try:
+            floor = bld.add_floor(self.building)
+        except ValueError as error:
+            messagebox.showerror("Add floor", str(error), parent=self.root)
+            return
         self.selected_level = floor["level"]
         self.selected_space_id = None
         self.view.set("plan")
@@ -605,7 +609,11 @@ class BuildingApp:
         if form.result is None:
             return
         values = form.result
-        space = self.insert_space(values["level"], values)
+        try:
+            space = self.insert_space(values["level"], values)
+        except ValueError as error:
+            messagebox.showerror("Add space", str(error), parent=self.root)
+            return
         self.selected_space_id = space["id"]
         self.changed(f"Added {space['id']} {space['name']}.")
 
