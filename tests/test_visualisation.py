@@ -134,7 +134,7 @@ class TestOtherViews(unittest.TestCase):
         building = clash_building()
         text = vis.summary_text(building, summarise_building(building))
         self.assertIn("Clashes: 1", text)
-        self.assertIn("Overlap: 4.00 m²", text)
+        self.assertIn("Overlap (sum of clash pairs): 4.00 m²", text)
 
     def test_png_export(self):
         import tempfile
