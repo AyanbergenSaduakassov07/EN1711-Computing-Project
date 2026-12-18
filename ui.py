@@ -43,12 +43,15 @@ FORM_FIELDS = [
 
 
 def form_text(value) -> str:
+    """Format a form value as text and drop trailing zeros from floats."""
     # 6.0 shows as "6", 2.5 stays "2.5"
     return f"{value:g}" if isinstance(value, float) else str(value)
 
 
 class SpatialStudioApp:
+    """Manage the main window, building data, and views."""
     def __init__(self, root: tk.Tk):
+        """Set up the main window with no building open."""
         self.root = root
         self.building = None
         self.file_path = None
@@ -79,6 +82,7 @@ class SpatialStudioApp:
     # building the window
 
     def build_menus(self):
+        """Build the menu bar for file, building, view, analysis, and help actions."""
         self.needs_building = []  # (menu, label) items disabled until a building exists
         menubar = tk.Menu(self.root)
         # Each item: (label, command, shortcut key, needs a building). None is a separator.
@@ -119,6 +123,7 @@ class SpatialStudioApp:
         self.root.config(menu=menubar)
 
     def make_menu(self, menubar, items: list) -> tk.Menu:
+        """Build a menu and track which commands need an open building."""
         menu = tk.Menu(menubar, tearoff=False)
         for item in items:
             if item is None:
@@ -132,6 +137,7 @@ class SpatialStudioApp:
         return menu
 
     def build_view_menu(self, menubar) -> tk.Menu:
+        """Build the View menu with plot choices and 3D options."""
         menu = tk.Menu(menubar, tearoff=False)
         for label, value in VIEWS:
             menu.add_radiobutton(
@@ -143,12 +149,14 @@ class SpatialStudioApp:
         return menu
 
     def view_options(self) -> list:
+        """Return the labels and settings for the two 3D checkboxes."""
         return [
             ("Exploded 3D", self.exploded),
             ("Selected Floor Only (3D)", self.one_floor_3d),
         ]
 
     def build_layout(self):
+        """Lay out the status bar and the three main panels."""
         ttk.Label(
             self.root,
             textvariable=self.status,
@@ -163,6 +171,7 @@ class SpatialStudioApp:
         panes.add(self.build_side_panel(panes), weight=0)
 
     def build_tree_panel(self, parent):
+        """Build the tree panel for selecting floors and spaces."""
         frame = ttk.Frame(parent, padding=4)
         ttk.Label(frame, text="Building", font=("TkDefaultFont", 12, "bold")).pack(
             anchor="w"
@@ -175,6 +184,7 @@ class SpatialStudioApp:
         return frame
 
     def build_plot_panel(self, parent):
+        """Build the plot panel with view controls and a navigation toolbar."""
         frame = ttk.Frame(parent, padding=4)
         bar = ttk.Frame(frame)
         bar.pack(fill="x")
@@ -200,12 +210,14 @@ class SpatialStudioApp:
         return frame
 
     def build_side_panel(self, parent):
+        """Put the space properties and clash list in the side panel."""
         frame = ttk.Frame(parent, padding=4)
         self.build_properties(frame)
         self.build_clash_panel(frame)
         return frame
 
     def build_properties(self, frame):
+        """Build the form for editing or deleting the selected space."""
         props = ttk.LabelFrame(frame, text="Selected space", padding=6)
         props.pack(fill="x")
         self.space_id_label = ttk.Label(props, text="")
@@ -244,6 +256,7 @@ class SpatialStudioApp:
         self.delete_button.pack(side="left", padx=6)
 
     def build_clash_panel(self, frame):
+        """Build the clash list and its Resolve button."""
         clash_frame = ttk.LabelFrame(frame, text="Clashes", padding=6)
         clash_frame.pack(fill="both", expand=True, pady=(8, 0))
         self.clash_list = ttk.Treeview(
@@ -263,6 +276,7 @@ class SpatialStudioApp:
         ).pack(fill="x", pady=(4, 0))
 
     def bind_keys(self):
+        """Bind keyboard shortcuts for file actions, editing, and clash checks."""
         keys = {
             "n": self.new_building,
             "o": self.open_file,
@@ -284,6 +298,7 @@ class SpatialStudioApp:
         self.root.bind_all("<BackSpace>", self.on_delete_key)
 
     def run_shortcut(self, command):
+        """Run a shortcut if its command is available."""
         # Shortcuts for building actions do nothing until a building exists
         if self.building is not None or command in (
             self.new_building,
@@ -321,6 +336,7 @@ class SpatialStudioApp:
             self.selected_clash = None
 
     def refresh_tree(self):
+        """Rebuild the floor and space tree and mark spaces involved in clashes."""
         self.tree.delete(*self.tree.get_children())
         if self.building is None:
             return
@@ -340,6 +356,7 @@ class SpatialStudioApp:
         self.tree.see(selected)
 
     def refresh_form(self):
+        """Fill the form from the selected space or disable it if none is selected."""
         space = None
         if self.building and self.selected_space_id:
             _, space = bld.find_space(self.building, self.selected_space_id)
@@ -362,6 +379,7 @@ class SpatialStudioApp:
         self.form_error.set("")
 
     def refresh_clash_list(self):
+        """List each clash with its floor, space names, and overlap area."""
         self.clash_list.delete(*self.clash_list.get_children())
         for index, clash in enumerate(self.clashes):
             floor = bld.get_floor(self.building, clash["level"])
@@ -376,6 +394,7 @@ class SpatialStudioApp:
             self.clash_list.selection_set(str(self.selected_clash))
 
     def redraw(self):
+        """Redraw the plot for the selected view."""
         self.figure.clear()
         if self.building is None:
             ax = self.figure.add_subplot()
@@ -412,6 +431,7 @@ class SpatialStudioApp:
         self.toolbar.update()  # forget zoom history from the previous drawing
 
     def refresh_status(self):
+        """Update the status bar, window title, and menu availability."""
         title = "SpatialStudio"
         if self.building is None:
             self.status.set("No building open.")
@@ -443,6 +463,7 @@ class SpatialStudioApp:
     # selecting things
 
     def on_tree_select(self, event=None):
+        """Select the floor or space picked in the building tree."""
         selection = self.tree.selection()
         if not selection:
             return
@@ -462,6 +483,7 @@ class SpatialStudioApp:
         self.refresh()
 
     def on_plan_click(self, event):
+        """Select the smallest space under the click on the floor plan."""
         # Ignore clicks used for zooming or panning with the toolbar
         if (
             self.building is None
@@ -483,6 +505,7 @@ class SpatialStudioApp:
         self.refresh()
 
     def on_clash_select(self, event=None):
+        """Show the selected clash on the floor plan."""
         selection = self.clash_list.selection()
         if not selection or int(selection[0]) == self.selected_clash:
             return
@@ -495,6 +518,7 @@ class SpatialStudioApp:
         self.refresh()
 
     def on_delete_key(self, event):
+        """Handle Delete or Backspace outside text fields in the main window."""
         # Backspace inside a text box must still delete text, not the space
         # and keys pressed inside a pop-up dialog belong to that dialog
         if isinstance(event.widget, (tk.Entry, ttk.Entry, ttk.Combobox, tk.Text)):
@@ -511,6 +535,7 @@ class SpatialStudioApp:
     # editing
 
     def apply_changes(self):
+        """Check the side panel values and apply them to the selected space."""
         if not self.selected_space_id:
             return
         texts = {field: var.get() for field, var in self.form_vars.items()}
@@ -547,6 +572,7 @@ class SpatialStudioApp:
         )
 
     def delete_space(self):
+        """Remove the selected space after asking for confirmation."""
         if not self.selected_space_id:
             return
         _, space = bld.find_space(self.building, self.selected_space_id)
@@ -559,6 +585,7 @@ class SpatialStudioApp:
         self.changed(f"Deleted {space['id']} {space['name']}.")
 
     def add_floor(self):
+        """Add a floor and show it on the plan."""
         floor = bld.add_floor(self.building)
         self.selected_level = floor["level"]
         self.selected_space_id = None
@@ -566,6 +593,7 @@ class SpatialStudioApp:
         self.changed(f"Added {bld.floor_label(floor)}.")
 
     def add_space(self):
+        """Ask for the space details and add it to the chosen floor."""
         form = SpaceForm(
             self.root,
             "Add Space",
@@ -581,6 +609,7 @@ class SpatialStudioApp:
         self.changed(f"Added {space['id']} {space['name']}.")
 
     def insert_space(self, level: int, values: dict) -> dict:
+        """Add a space to the given floor and return it."""
         return bld.add_space(
             self.building,
             level,
@@ -607,6 +636,7 @@ class SpatialStudioApp:
         }
 
     def rename_building(self):
+        """Ask for a new building name and apply it if valid."""
         name = simpledialog.askstring(
             "Rename building",
             "Building name:",
@@ -623,6 +653,7 @@ class SpatialStudioApp:
         self.changed("Building renamed.")
 
     def resolve_clash(self):
+        """Fill the position fields with a suggested move for the selected clash."""
         if self.selected_clash is None:
             messagebox.showinfo(
                 "Resolve clash",
@@ -648,6 +679,7 @@ class SpatialStudioApp:
     # new building wizard
 
     def new_building(self):
+        """Start the wizard to create a building, its floors, and its spaces."""
         if not self.confirm_discard():
             return
         dialog = NewBuildingDialog(self.root, "New Building")
@@ -686,6 +718,7 @@ class SpatialStudioApp:
     # files
 
     def open_file(self, path=None):
+        """Open a building from the given path or ask the user to pick a file."""
         if not self.confirm_discard():
             return
         path = path or filedialog.askopenfilename(
@@ -714,11 +747,13 @@ class SpatialStudioApp:
         return True
 
     def save(self) -> bool:
+        """Save to the current file or ask for a path on the first save."""
         if self.file_path is None:
             return self.save_as()
         return self.save_to(self.file_path)
 
     def save_as(self) -> bool:
+        """Ask where to save the building and write it there."""
         path = filedialog.asksaveasfilename(
             title="Save building as",
             defaultextension=".json",
@@ -729,6 +764,7 @@ class SpatialStudioApp:
         return bool(path) and self.save_to(Path(path))
 
     def save_to(self, path: Path) -> bool:
+        """Write the building to the given path and mark it saved on success."""
         try:
             save_building(self.building, path)
         except (OSError, ValueError) as error:
@@ -743,6 +779,7 @@ class SpatialStudioApp:
         return True
 
     def export_png(self):
+        """Ask where to export the current plot as a PNG."""
         path = filedialog.asksaveasfilename(
             title="Export view as PNG",
             defaultextension=".png",
@@ -774,12 +811,14 @@ class SpatialStudioApp:
         return self.save() if answer else True
 
     def quit_app(self):
+        """Close the window after checking for unsaved changes."""
         if self.confirm_discard():
             self.root.destroy()
 
     # analysis and help
 
     def run_clash_check(self):
+        """Show the clash count, total overlap, and details for each clash."""
         if not self.clashes:
             messagebox.showinfo(
                 "Clash check",
@@ -819,6 +858,7 @@ class SpatialStudioApp:
         self.on_clash_select()
 
     def show_help(self):
+        """Show basic instructions for using SpatialStudio."""
         messagebox.showinfo(
             "How to use SpatialStudio",
             "1. File → New Building, or open a file from the examples folder.\n"
@@ -833,6 +873,7 @@ class SpatialStudioApp:
         )
 
     def show_about(self):
+        """Show what SpatialStudio does and which tools it uses."""
         messagebox.showinfo(
             "About SpatialStudio",
             "SpatialStudio — BIM spatial modelling and clash detection.\n"
