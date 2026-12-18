@@ -29,6 +29,7 @@ def create_building(name: str) -> dict:
 
 
 def rename_building(building: dict, name: str) -> None:
+    """Change the building's name after checking it is valid."""
     errors = validate_name(name, "Building name", MAX_BUILDING_NAME)
     if errors:
         raise ValueError("\n".join(errors))
@@ -172,6 +173,7 @@ def next_space_id(floor: dict) -> str:
 
 
 def default_floor_name(level: int) -> str:
+    """Name used when a floor has none: level 0 is the ground floor."""
     return "Ground floor" if level == 0 else f"Level {level}"
 
 
@@ -258,6 +260,7 @@ def parse_space_counts(text: str, floor_count: int) -> list[int]:
 
 
 def is_finite_number(value) -> bool:
+    """True for a real int or float that is not NaN or infinity."""
     # bool is a subclass of int in Python, so True would otherwise count as 1
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return False
@@ -269,6 +272,7 @@ def is_finite_number(value) -> bool:
 
 
 def validate_name(value, label: str, max_length: int) -> list[str]:
+    """Check a name is non-empty text within the length limit; return the problems."""
     if not isinstance(value, str) or not value.strip():
         return [f"{label} is required."]
     if len(value.strip()) > max_length:

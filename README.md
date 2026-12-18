@@ -2,6 +2,8 @@
 
 A desktop tool for laying out a building as floors of rectangular spaces, checking them for clashes and viewing the result in 2D, in 3D and as statistics. Written in Python with Tkinter and Matplotlib.
 
+> **Student project.** This is my coursework for EN1711 (Computing) at Cardiff University. The brief was to build a program for a building's spatial structure: floors, spaces, sizes, types and positions, with saving, loading, floor plans and a menu system. The extra feature I chose is **clash detection**, which finds spaces that overlap on a floor and suggests a fix. It is a learning project, not production BIM software.
+
 ## Features
 
 - **New building wizard:** name, number of floors, spaces per floor (the same on every floor or different per floor), then a form for each space.

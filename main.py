@@ -7,6 +7,7 @@ from ui import SpatialStudioApp
 
 
 def main() -> None:
+    """Open the window, load a file if one was given on the command line, and run."""
     root = tk.Tk()
     app = SpatialStudioApp(root)
     if len(sys.argv) > 1:

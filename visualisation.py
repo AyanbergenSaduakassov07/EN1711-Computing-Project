@@ -109,6 +109,7 @@ def draw_space(ax, space: dict, span: float, selected: bool) -> None:
 
 
 def draw_plan_legend(ax, show_clash: bool) -> None:
+    """Add the colour key for space types, plus a clash entry when there are clashes."""
     handles = [
         Patch(facecolor=TYPE_COLOURS[t], edgecolor=EDGE_COLOUR, label=t.capitalize())
         for t in SPACE_TYPES
@@ -276,6 +277,7 @@ def draw_area_bars(
 
 
 def summary_text(building: dict, summary: dict) -> str:
+    """Build the text block of totals shown next to the statistics charts."""
     lines = [
         building["name"],
         "",
