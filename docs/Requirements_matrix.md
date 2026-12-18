@@ -1,4 +1,4 @@
-# SpatialStudio — Requirements Traceability Matrix
+# EN1711 Computing Project — Requirements Traceability Matrix
 
 Eval categories: **CF** core functionality (30), **FC** functions & comments (10), **LD** live demo (40), **AF** additional feature (20).
 Demo steps refer to `Demo_guide.md` stages (1 intro … 7 technical). Status updated after Phase 7 (2026-11-25). MT = manual test, see Test_results.md checklist.
@@ -7,7 +7,7 @@ Demo steps refer to `Demo_guide.md` stages (1 intro … 7 technical). Status upd
 
 | ID | Requirement | Eval | Module | Functions | Tests | Demo | Phase | Status |
 |---|---|---|---|---|---|---|---|---|
-| FR-01 | Create building: name, floor count, spaces per floor (may differ), guided workflow | CF, LD | building, ui | `create_building`, `add_floor`, `add_space`; `SpatialStudioApp.new_building` wizard, `SpaceForm` | test_building: single/multi floor, differing counts | 2 | 1, 5 | Done |
+| FR-01 | Create building: name, floor count, spaces per floor (may differ), guided workflow | CF, LD | building, ui | `create_building`, `add_floor`, `add_space`; `BuildingApp.new_building` wizard, `SpaceForm` | test_building: single/multi floor, differing counts | 2 | 1, 5 | Done |
 | FR-02 | Space fields: width, length, x, y, type + name + auto ID; metres / m² | CF | building | `add_space`, `next_space_id`, `validate_space_fields`, `parse_number` | test_building: all 5 types, ID format | 2 | 1 | Done |
 | FR-02a | Five classifications unchanged | CF | building | `SPACE_TYPES` | test_building: each type accepted, others rejected | 2 | 1 | Done |
 | FR-03 | Hierarchy Building → Floors → Spaces; same coords on other floors ≠ clash | CF | building, geometry | data model, `find_floor_clashes` | test_geometry: identical coords on two floors → 0 | 5 | 1, 4 | Done |

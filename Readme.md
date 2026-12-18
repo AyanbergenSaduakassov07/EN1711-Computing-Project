@@ -1,47 +1,76 @@
-# SpatialStudio
+# EN1711 Computing Project: Building Spatial Structure
 
-A desktop tool for laying out a building as floors of rectangular spaces, checking them for clashes and viewing the result in 2D, in 3D and as statistics. Written in Python with Tkinter and Matplotlib.
+Coursework for **EN1711 Engineering Maths and Computation**, Cardiff School of Engineering, Cardiff University (Level 4, 2026/27). This is a student project set by the university, not production software.
 
-> **Student project.** This is my coursework for EN1711 (Computing) at Cardiff University. The brief was to build a program for a building's spatial structure: floors, spaces, sizes, types and positions, with saving, loading, floor plans and a menu system. The extra feature I chose is **clash detection**, which finds spaces that overlap on a floor and suggests a fix. It is a learning project, not production BIM software.
+## What the brief asked for
 
-## Features
+A BIM model of a building is, at its simplest, a collection of spaces spread over floors. The program has to let a user:
 
-- **New building wizard:** name, number of floors, spaces per floor (the same on every floor or different per floor), then a form for each space.
-- **Spaces:** each has a name, a type (residential, office, education, toilet, storage), width, length and x, y in metres. IDs such as `F0-S001` are assigned automatically.
-- **Editing:** add floors; add, edit, move, resize and delete spaces. Every view updates straight away.
-- **Files:** JSON save and load. Files are checked before they are accepted, and a bad file never replaces the open building.
-- **2D floor plan:** true sizes, colours by type, labels, legend, axes in metres, zoom and pan. Click a space to select it.
-- **Clash detection:** overlapping spaces on the same floor are shown as red hatched areas with their size. Select a clash and press *Resolve Selected Clash* to get a suggested position, then Apply it.
-- **Other views:** 3D view (3 m storey height, assumed) with an exploded option. Statistics: area by type and by floor, largest, smallest and average space.
-- **Export:** saves the current view as a PNG.
+- create a building with a number of floors and a number of spaces on each floor
+- give every space a width, length, type (residential, office, education, toilet or storage) and x, y position
+- save and load building designs
+- draw a floor plan of each floor
+- reach all of this from a menu, with commented code split into functions
+- plus **one extra feature** that uses Python we have not covered in the module
 
-## Install
+## What I built
 
-Needs Python 3.10 or newer with Tk (included in the python.org installers and in Homebrew's `python-tk`).
+A desktop program (Python, Tkinter and Matplotlib) that covers every point above.
 
-```bash
-# with uv
-uv venv && uv pip install -r requirements.txt
+**Extra feature: clash detection.** Two spaces on the same floor clash when they overlap. The program finds every clash, draws the overlap in red on the plan, lists it with its area, and suggests the smallest move that fixes it. Rooms that only share a wall do not count as a clash.
 
-# or with pip
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-```
+Python used for the extra feature that goes beyond the module: a Tkinter window built as a class, `itertools.combinations` to compare each pair of spaces once, `lambda` functions, list and dict comprehensions, and the `unittest` module.
 
-## Run
+Also included: a 3D view, a statistics view (area by type and by floor) and PNG export.
+
+## How to run it
+
+Needs Python 3.10 or newer with Tk (included in the python.org installers).
 
 ```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
 .venv/bin/python main.py                                   # empty window
 .venv/bin/python main.py examples/engineering_centre.json  # open a file straight away
 ```
+
+## How to use it
+
+1. **File → New Building.** Enter a name, the number of floors and the number of spaces. Type one number for the same count on every floor, or a list such as `4, 3, 2`. A form then appears for each space.
+2. Pick a floor or a space in the tree on the left. Click a room on the plan to select it.
+3. Change its values in the panel on the right and press **Apply**.
+4. Red hatched areas are clashes. Select one in the **Clashes** list and press **Resolve Selected Clash**. The suggested position is filled in, and you press Apply to accept it.
+5. Use the buttons above the plot to switch between the 2D plan, the 3D view and the statistics.
+6. **File → Save** writes a `.json` file. **File → Open** reads one back. A faulty file is rejected with a list of problems, and the building you had open stays as it was.
+
+All sizes are in metres. The (x, y) position is the bottom-left corner of a space.
 
 Example files in `examples/`:
 
 | File | What it shows |
 |---|---|
-| `engineering_centre.json` | Reference building: 3 floors, 9 spaces, 300 m², no clashes |
+| `engineering_centre.json` | 3 floors, 9 spaces, 300 m², no clashes |
 | `residential_building.json` | 3 floors, 8 spaces, negative coordinates |
-| `building_with_clashes.json` | 2 clashes (8 m² overlap) plus a toilet that only touches a classroom, which is not a clash |
+| `building_with_clashes.json` | 2 clashes, plus a toilet that only touches a classroom (not a clash) |
 | `invalid_building.json` | Rejected on open, with the list of problems |
+
+## How the code is organised
+
+| File | Job |
+|---|---|
+| `main.py` | starts the program |
+| `ui.py` | the main window, menus and everything the user clicks |
+| `dialogs.py` | the new-building and space forms |
+| `building.py` | the data: create, edit and check floors and spaces |
+| `geometry.py` | area, overlap, clash detection, suggested fix, statistics |
+| `storage.py` | saving and loading JSON |
+| `visualisation.py` | drawing the plan, 3D view and statistics |
+| `tests/` | automated tests |
+
+A building is stored as plain dictionaries and lists: building, then floors, then spaces. This is the same shape as the saved file, so saving is one `json.dumps` call and nothing needs converting. Every edit goes through `building.py`, which checks the values first, and then `refresh()` in `ui.py` redraws the whole window from that one building. The screen therefore always matches the data.
+
+Short explanations of each part are in `docs/`: `Code_walkthrough.md` goes through the functions, `Flowchart.md` shows the program flow, `Architecture.md` explains the layout, `Decisions.md` gives the reasons for the main choices, `Requirements_matrix.md` links each requirement to its code and tests, and `Demo_guide.md` is my demo script.
 
 ## Tests
 
@@ -49,26 +78,12 @@ Example files in `examples/`:
 .venv/bin/python -m unittest -v
 ```
 
-104 tests: building model, geometry and clashes, storage, drawing (Agg backend), plus a smoke test that drives the real window while it is hidden. Results are in `docs/Test_results.md`.
-
-## Project layout
-
-| File | Job |
-|---|---|
-| `building.py` | data model: create, edit, validate (plain dicts) |
-| `geometry.py` | area, overlap, clash detection, suggested fix, statistics |
-| `storage.py` | JSON save (atomic) and load (validated) |
-| `visualisation.py` | draws the plan, clashes, 3D and statistics |
-| `dialogs.py` | new-building and space forms |
-| `ui.py` | main window |
-| `main.py` | starts the app |
-
-More detail in `docs/`: Architecture, Decisions, Flowchart, Requirements_matrix, Code_walkthrough and Demo_guide.
+107 tests cover the data model, geometry and clashes, saving and loading, the drawing code, and a smoke test that drives the real window while it is hidden. Results are in `docs/Test_results.md`.
 
 ## Limitations
 
-- Spaces are axis-aligned rectangles only. No rotation, L-shapes, walls, doors or openings.
-- Storey height is a fixed 3 m assumption, and there is no per-floor height.
-- Total area is the sum of the room areas, so overlapping regions are counted twice when clashes exist (the statistics view says so).
-- No undo. Use Save often, or reopen the file.
-- A suggested clash fix can push a space into a third space. It is a suggestion and the user checks it before pressing Apply.
+- Spaces are axis-aligned rectangles. There is no rotation, no L-shaped rooms, and no walls, doors or openings.
+- The storey height is fixed at 3 m, an assumption used only in the 3D view.
+- Total area adds up the room areas, so an overlapping region is counted twice while a clash exists. The statistics view says so.
+- There is no undo. Save often.
+- A suggested clash fix can push a space into a third space, so check it before pressing Apply.

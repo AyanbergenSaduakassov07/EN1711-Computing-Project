@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from tests.test_storage import EXAMPLES
-from ui import SpatialStudioApp
+from ui import BuildingApp
 
 
 class TestMainWindow(unittest.TestCase):
@@ -17,7 +17,7 @@ class TestMainWindow(unittest.TestCase):
         except tk.TclError as error:
             self.skipTest(f"Tk not available: {error}")
         self.root.withdraw()
-        self.app = SpatialStudioApp(self.root)
+        self.app = BuildingApp(self.root)
         self.addCleanup(self.root.destroy)
 
     def test_starts_empty_with_building_menus_disabled(self):

@@ -53,7 +53,7 @@ def load_building(path: str | Path) -> dict:
     errors = validate_building(data)
     if errors:
         raise ValueError(
-            format_errors("The file is not a valid SpatialStudio building:", errors)
+            format_errors("The file is not a valid building:", errors)
         )
 
     return clean_copy(data)

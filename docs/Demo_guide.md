@@ -1,7 +1,7 @@
-# SpatialStudio — Demo Guide (≈ 7 minutes)
+# EN1711 Computing Project — Demo Guide (≈ 7 minutes)
 
 Before the demo:
-- run `.venv/bin/python -m unittest`, which should print 104 tests OK
+- run `.venv/bin/python -m unittest`, which should print 107 tests OK
 - close other windows
 - keep a terminal open in the project folder
 - keep `examples/` untouched, and save demo work to a new file name
@@ -10,7 +10,7 @@ The shortcuts below use Cmd on macOS and Ctrl on Windows/Linux.
 
 ## Stage 1 — Intro (30 s)
 
-> "SpatialStudio models a building as floors of rectangular spaces. It saves and loads JSON, draws true-scale plans, and finds clashes, which are spaces that overlap on the same floor. It's plain Python with Tkinter and Matplotlib."
+> "This program models a building as floors of rectangular spaces. It saves and loads JSON, draws true-scale plans, and finds clashes, which are spaces that overlap on the same floor. It's plain Python with Tkinter and Matplotlib."
 
 Start with `.venv/bin/python main.py`. Point out the empty state and the greyed-out menus.
 
@@ -52,7 +52,7 @@ Start with `.venv/bin/python main.py`. Point out the empty state and the greyed-
 - Data is plain dicts in the same shape as the JSON. `building.py` validates every change before applying it.
 - Clash rule: overlap width and overlap length must both be > 1e-9 m. `itertools.combinations` checks every pair on a floor once.
 - After every change, `refresh()` redraws everything from the one building dict.
-- 104 automated tests, including one that drives the real window while it is hidden.
+- 107 automated tests, including one that drives the real window while it is hidden.
 
 ## Backup plan
 

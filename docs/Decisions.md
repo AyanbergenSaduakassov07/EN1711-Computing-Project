@@ -1,4 +1,4 @@
-# SpatialStudio — Decisions
+# EN1711 Computing Project — Decisions
 
 | ID | Decision | Why | Alternatives rejected |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-# SpatialStudio — Code Walkthrough
+# EN1711 Computing Project — Code Walkthrough
 
 ## Phase 1: `building.py` and `geometry.py`
 

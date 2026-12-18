@@ -1,4 +1,4 @@
-# SpatialStudio — Test Results
+# EN1711 Computing Project — Test Results
 
 Only tests that were actually run are recorded here.
 

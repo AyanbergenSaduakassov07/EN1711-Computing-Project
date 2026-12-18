@@ -1,4 +1,4 @@
-# SpatialStudio — Flowcharts
+# EN1711 Computing Project — Flowcharts
 
 Updated to match the final program (2026-11-25).
 

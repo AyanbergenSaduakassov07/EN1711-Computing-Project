@@ -1,4 +1,4 @@
-"""The SpatialStudio main window: menus, building tree, plot area, properties and clash list.
+"""The main window: menus, building tree, plot area, properties and clash list.
 
 All building data lives in self.building (a plain dict). Every change goes through
 building.py, then refresh() redraws everything from that dict, so the screen can
@@ -30,7 +30,7 @@ IS_MAC = sys.platform == "darwin"
 MOD = "Command" if IS_MAC else "Control"
 MOD_LABEL = "Cmd" if IS_MAC else "Ctrl"
 VIEWS = [("2D Floor Plan", "plan"), ("3D Building", "3d"), ("Statistics", "stats")]
-JSON_TYPES = [("SpatialStudio building", "*.json"), ("All files", "*.*")]
+JSON_TYPES = [("building", "*.json"), ("All files", "*.*")]
 DEFAULT_SPACE_SIZE = 4.0
 FORM_FIELDS = [
     ("name", "Name"),
@@ -48,7 +48,7 @@ def form_text(value) -> str:
     return f"{value:.10g}" if isinstance(value, float) else str(value)
 
 
-class SpatialStudioApp:
+class BuildingApp:
     """Manage the main window, building data, and views."""
     def __init__(self, root: tk.Tk):
         """Set up the main window with no building open."""
@@ -110,7 +110,7 @@ class SpatialStudioApp:
         ]
         help_items = [
             ("How to Use", self.show_help, None, False),
-            ("About SpatialStudio", self.show_about, None, False),
+            ("About This Program", self.show_about, None, False),
         ]
         for label, menu in [
             ("File", self.make_menu(menubar, file_items)),
@@ -432,7 +432,7 @@ class SpatialStudioApp:
 
     def refresh_status(self):
         """Update the status bar, window title, and menu availability."""
-        title = "SpatialStudio"
+        title = "EN1711 Computing Project"
         if self.building is None:
             self.status.set("No building open.")
         else:
@@ -448,7 +448,7 @@ class SpatialStudioApp:
             )
             self.status.set(f"{text}  —  {self.message}" if self.message else text)
             name = self.file_path.name if self.file_path else "not saved yet"
-            title = f"SpatialStudio — {self.building['name']} ({name}){' *' if self.unsaved else ''}"
+            title = f"EN1711 Computing Project — {self.building['name']} ({name}){' *' if self.unsaved else ''}"
         self.root.title(title)
         state = "normal" if self.building else "disabled"
         for menu, label in self.needs_building:
@@ -860,9 +860,9 @@ class SpatialStudioApp:
         self.on_clash_select()
 
     def show_help(self):
-        """Show basic instructions for using SpatialStudio."""
+        """Show basic instructions for using this program."""
         messagebox.showinfo(
-            "How to use SpatialStudio",
+            "How to Use This Program",
             "1. File → New Building, or open a file from the examples folder.\n"
             "2. Pick a floor in the tree on the left; click a space to select it.\n"
             "3. Edit the selected space on the right and press Apply.\n"
@@ -875,10 +875,10 @@ class SpatialStudioApp:
         )
 
     def show_about(self):
-        """Show what SpatialStudio does and which tools it uses."""
+        """Show what this program does and which tools it uses."""
         messagebox.showinfo(
-            "About SpatialStudio",
-            "SpatialStudio — BIM spatial modelling and clash detection.\n"
+            "About This Program",
+            "EN1711 Computing Project: BIM spatial structure and clash detection.\n"
             "Python, Tkinter and Matplotlib.",
             parent=self.root,
         )

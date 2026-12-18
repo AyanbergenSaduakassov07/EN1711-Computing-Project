@@ -1,4 +1,4 @@
-# SpatialStudio — Architecture
+# EN1711 Computing Project — Architecture
 
 Status: implemented (Phases 1–6, 2026-11-25). Sections below describe the final code.
 
@@ -20,14 +20,14 @@ Not used: numpy (matplotlib pulls it in, but our code does not need it), pandas,
 ## 2. Module structure (7 source files)
 
 ```text
-SpatialStudio/
+en1711-computing-project/
 ├── main.py            # entry point: python main.py
 ├── building.py        # data model: create/add/edit/remove, IDs, input parsing, validation
 ├── geometry.py        # area, bounds, overlap, clash detection, building statistics
 ├── storage.py         # save/load JSON (atomic write, validate before accept)
 ├── visualisation.py   # draw 2D floor plan, clash overlay, 3D model, statistics onto a given Axes/Figure
 ├── dialogs.py         # NewBuildingDialog and SpaceForm (tkinter.simpledialog.Dialog)
-├── ui.py              # SpatialStudioApp: menus, tree, plot, properties, clash list, files
+├── ui.py              # BuildingApp: menus, tree, plot, properties, clash list, files
 ├── examples/          # engineering_centre.json, residential_building.json,
 │                      # building_with_clashes.json, invalid_building.json
 ├── tests/             # test_building, test_geometry, test_storage, test_visualisation, test_ui_smoke
@@ -186,7 +186,7 @@ Every draw function takes a matplotlib `Axes` and draws onto it; it never create
 
 Classes only where Tk needs persistent widget state and callbacks:
 
-- `ui.SpatialStudioApp` — holds `building`, `file_path`, `unsaved`, `selected_level`, `selected_space_id`, `selected_clash`, `clashes`, and Tk variables for the view, the exploded switch, the status bar and the properties form. `refresh()` recomputes clashes and rebuilds tree, form, clash list, plot and status from the building dict (single source of truth); `changed(message)` marks unsaved work and calls it. Commands: new building + wizard, open/`load_path`, save/save as/`save_to`, export PNG, add floor, add/apply/delete space, rename, run clash check, resolve clash, quit.
+- `ui.BuildingApp` — holds `building`, `file_path`, `unsaved`, `selected_level`, `selected_space_id`, `selected_clash`, `clashes`, and Tk variables for the view, the exploded switch, the status bar and the properties form. `refresh()` recomputes clashes and rebuilds tree, form, clash list, plot and status from the building dict (single source of truth); `changed(message)` marks unsaved work and calls it. Commands: new building + wizard, open/`load_path`, save/save as/`save_to`, export PNG, add floor, add/apply/delete space, rename, run clash check, resolve clash, quit.
 - `dialogs.NewBuildingDialog` — name, floor count, spaces per floor; result `(name, counts)`.
 - `dialogs.SpaceForm` — used by the wizard and Add Space (with a floor picker). Validates with `parse_space_form`; errors in red; result is a dict or `None` on cancel.
 
