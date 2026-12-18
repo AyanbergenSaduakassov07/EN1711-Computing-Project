@@ -30,3 +30,30 @@ class TestDollarInName(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCountLimits(unittest.TestCase):
+    """The floor and space limits must hold however the building is made."""
+
+    def test_add_floor_stops_at_limit(self):
+        building = bld.create_building("Tower")
+        for _ in range(bld.MAX_FLOORS):
+            bld.add_floor(building)
+        with self.assertRaises(ValueError):
+            bld.add_floor(building)
+
+    def test_add_space_stops_at_limit(self):
+        building = bld.create_building("Block")
+        bld.add_floor(building)
+        for i in range(bld.MAX_SPACES_PER_FLOOR):
+            bld.add_space(building, 0, f"R{i}", "office", 1, 1, i * 2, 0)
+        with self.assertRaises(ValueError):
+            bld.add_space(building, 0, "Extra", "office", 1, 1, 500, 0)
+
+    def test_loader_rejects_too_many_floors(self):
+        building = bld.create_building("Tower")
+        for level in range(bld.MAX_FLOORS + 1):
+            building["floors"].append(
+                {"level": level, "name": f"L{level}", "spaces": []}
+            )
+        self.assertTrue(bld.validate_building(building))

@@ -45,11 +45,12 @@ FORM_FIELDS = [
 def form_text(value) -> str:
     """Format a form value as text and drop trailing zeros from floats."""
     # 6.0 shows as "6", 2.5 stays "2.5"
-    return f"{value:.10g}" if isinstance(value, float) else str(value)
+    return f"{value:.15g}" if isinstance(value, float) else str(value)
 
 
 class BuildingApp:
     """Manage the main window, building data, and views."""
+
     def __init__(self, root: tk.Tk):
         """Set up the main window with no building open."""
         self.root = root
@@ -569,9 +570,7 @@ class BuildingApp:
     def update_space(self, space_id: str, values: dict):
         """Raises ValueError and changes nothing if the values are invalid."""
         bld.edit_space(self.building, space_id, values)
-        self.changed(
-            f"Updated {space_id}. Clashes now: {len(find_clashes(self.building))}."
-        )
+        self.changed(f"Updated {space_id}.")
 
     def delete_space(self):
         """Remove the selected space after asking for confirmation."""

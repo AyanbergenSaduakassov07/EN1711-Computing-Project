@@ -39,6 +39,8 @@ def rename_building(building: dict, name: str) -> None:
 
 def add_floor(building: dict, name: str | None = None) -> dict:
     """Add a floor one level above the current top floor and return it."""
+    if len(building["floors"]) >= MAX_FLOORS:
+        raise ValueError(f"A building can have at most {MAX_FLOORS} floors.")
     levels = [floor["level"] for floor in building["floors"]]
     level = max(levels) + 1 if levels else 0
 
@@ -69,6 +71,8 @@ def add_space(
     floor = get_floor(building, level)
     if floor is None:
         raise ValueError(f"Floor {level} does not exist.")
+    if len(floor["spaces"]) >= MAX_SPACES_PER_FLOOR:
+        raise ValueError(f"A floor can have at most {MAX_SPACES_PER_FLOOR} spaces.")
 
     space = build_space(next_space_id(floor), name, space_type, width, length, x, y)
     floor["spaces"].append(space)
@@ -321,6 +325,8 @@ def validate_building(data) -> list[str]:
     if not isinstance(floors, list) or not floors:
         errors.append("The building must have at least one floor.")
         return errors
+    if len(floors) > MAX_FLOORS:
+        errors.append(f"A building can have at most {MAX_FLOORS} floors.")
 
     seen_levels = set()
     for position, floor in enumerate(floors):
@@ -355,6 +361,8 @@ def validate_floor(floor, position: int) -> list[str]:
     spaces = floor.get("spaces")
     if not isinstance(spaces, list):
         errors.append(f"{where}: spaces must be a list.")
+    elif len(spaces) > MAX_SPACES_PER_FLOOR:
+        errors.append(f"{where}: at most {MAX_SPACES_PER_FLOOR} spaces per floor.")
         return errors
 
     seen_ids = set()
