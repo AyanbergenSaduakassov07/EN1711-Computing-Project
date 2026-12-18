@@ -1,7 +1,7 @@
 # SpatialStudio — Requirements Traceability Matrix
 
 Eval categories: **CF** core functionality (30), **FC** functions & comments (10), **LD** live demo (40), **AF** additional feature (20).
-Demo steps refer to `DEMO_GUIDE.md` stages (1 intro … 7 technical). Status updated after Phase 7 (2026-11-25). MT = manual test, see TEST_RESULTS.md checklist.
+Demo steps refer to `Demo_guide.md` stages (1 intro … 7 technical). Status updated after Phase 7 (2026-11-25). MT = manual test, see Test_results.md checklist.
 
 ## Mandatory functional requirements
 
@@ -40,11 +40,11 @@ Demo steps refer to `DEMO_GUIDE.md` stages (1 intro … 7 technical). Status upd
 
 | ID | Requirement | Eval | Where | Evidence | Phase | Status |
 |---|---|---|---|---|---|---|
-| NF-01 | Small documented functions, short useful comments | FC | all | code review, CODE_WALKTHROUGH | every | Done |
+| NF-01 | Small documented functions, short useful comments | FC | all | code review, Code_walkthrough | every | Done |
 | NF-02 | Logic independent of GUI | FC | building, geometry, storage, visualisation | tests run without a window | 1–4 | Done |
 | NF-03 | Specific exceptions only, no bare except | FC, CF | all | grep review | 7 | Done |
 | NF-04 | Offline, one external dependency | CF | requirements.txt | clean install test | 7 | Done |
-| NF-05 | Real test results recorded | FC, LD | TEST_RESULTS.md | command output | every | Done |
+| NF-05 | Real test results recorded | FC, LD | Test_results.md | command output | every | Done |
 | NF-06 | Example files: 2 valid, 1 with clashes, 1 invalid | LD | examples/ | test_storage loads each | 2 | Done |
 | NF-07 | Usable at 1366 × 768 and when resized | LD | ui | MT | 5 | Done at 1280×800 (min 1000×640); 1366×768 not checked on a real screen |
 | NF-08 | Developer can explain every component | LD | docs | walkthroughs, rehearsals | 8 | Docs done; rehearsal is the developer's |

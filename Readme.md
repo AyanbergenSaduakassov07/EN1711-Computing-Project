@@ -49,7 +49,7 @@ Example files in `examples/`:
 .venv/bin/python -m unittest -v
 ```
 
-104 tests: building model, geometry and clashes, storage, drawing (Agg backend), plus a smoke test that drives the real window while it is hidden. Results are in `docs/TEST_RESULTS.md`.
+104 tests: building model, geometry and clashes, storage, drawing (Agg backend), plus a smoke test that drives the real window while it is hidden. Results are in `docs/Test_results.md`.
 
 ## Project layout
 
@@ -63,7 +63,7 @@ Example files in `examples/`:
 | `ui.py` | main window |
 | `main.py` | starts the app |
 
-More detail in `docs/`: ARCHITECTURE, DECISIONS, FLOWCHART, REQUIREMENTS_MATRIX, CODE_WALKTHROUGH and DEMO_GUIDE.
+More detail in `docs/`: Architecture, Decisions, Flowchart, Requirements_matrix, Code_walkthrough and Demo_guide.
 
 ## Limitations
 

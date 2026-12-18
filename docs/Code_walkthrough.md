@@ -185,7 +185,7 @@ find_clashes(building) → for each floor → find_floor_clashes(floor)
 
 - `itertools.combinations(spaces, 2)`: n(n−1)/2 pairs, never a room against itself, never the same pair twice.
 - `min(moves, key=lambda move: move[0])`: picks the tuple with the smallest distance; `min` keeps the first of equal items, which is how "ties go right" works.
-- `EPSILON` on each dimension separately (see ARCHITECTURE §4).
+- `EPSILON` on each dimension separately (see Architecture §4).
 
 ### Exercises
 

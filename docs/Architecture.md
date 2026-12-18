@@ -33,7 +33,7 @@ SpatialStudio/
 ├── tests/             # test_building, test_geometry, test_storage, test_visualisation, test_ui_smoke
 ├── docs/
 ├── requirements.txt   # matplotlib==3.11.2
-├── README.md
+├── Readme.md
 └── .gitignore
 ```
 
@@ -223,4 +223,4 @@ Editing an existing space happens in the properties panel, not a dialog, so the 
 - Keyboard shortcuts (Cmd on macOS, Ctrl elsewhere): N new, O open, S save, Shift+S save as, E export, D add space, K clash check, Q quit. Delete/Backspace removes the selected space (with confirmation) unless the cursor is in a text box.
 - Palette: residential green, office blue, education amber, toilet slate, storage purple, clash red; muted fills (alpha ≈ 0.55), dark edges.
 
-No terminal fallback (see DECISIONS D-04).
+No terminal fallback (see Decisions D-04).

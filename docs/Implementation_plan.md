@@ -20,7 +20,7 @@ Status: Phase 0 complete when the developer approves this plan and answers the o
 | Embedded matplotlib | Worth it: one `Figure` reused with `fig.clear()`, free zoom/pan toolbar, 3D rotation works inside Tk | Draw functions take an `Axes`, so they stay testable |
 | Terminal fallback | Not worth it: duplicates every workflow, doubles UI testing, earns no extra points | Dropped unless the demo machine cannot run Tk |
 | Dicts and lists | Sufficient and easiest to explain; same shape as JSON | Keep; no classes in the model |
-| 9 source modules | Too many tiny files | 6 modules (see ARCHITECTURE §2) |
+| 9 source modules | Too many tiny files | 6 modules (see Architecture §2) |
 | Clash algorithm | Correct for all listed cases if tolerance is per dimension | EPSILON = 1e-9 m on width and length separately |
 | Summed area minus overlaps | Wrong with ≥ 3 mutually overlapping rooms | Report summed area + pairwise overlap total, clearly labelled; no union |
 | 3D viewer | Misleading only if presented as a real height | Label "3.0 m storey height (assumed)"; spaces drawn as volumes, not walls |
@@ -48,11 +48,11 @@ Ranked by value for the 20-point extra-feature category:
 3. **3D geometry construction (secondary).** Building cuboid face lists from 2D rectangles and a z-offset, rendered with `Poly3DCollection`. Pure `cuboid_faces()` is unit-tested.
 4. Supporting: atomic file write (`tempfile` + `os.replace`), automated `unittest` suite.
 
-Each technique gets a 5–10 line example and an exercise in `docs/CODE_WALKTHROUGH.md` when it is implemented.
+Each technique gets a 5–10 line example and an exercise in `docs/Code_walkthrough.md` when it is implemented.
 
 ## 4. Roadmap and acceptance gates
 
-Each phase ends with: tests run (real output recorded in `TEST_RESULTS.md`), self-review, developer walkthrough (what/why/functions/concepts/data flow/exercises/questions), developer approval.
+Each phase ends with: tests run (real output recorded in `Test_results.md`), self-review, developer walkthrough (what/why/functions/concepts/data flow/exercises/questions), developer approval.
 
 | Phase | Scope | Acceptance gate |
 |---|---|---|
@@ -63,7 +63,7 @@ Each phase ends with: tests run (real output recorded in `TEST_RESULTS.md`), sel
 | **5. Desktop UI** | `ui.py`, `main.py`; menus, tree, canvas tabs, properties panel, clash list, wizard, status bar, unsaved-changes guard | Manual checklist (MT-01…) passes: create → save → quit → reopen → identical; clash created and resolved in the UI; no traceback for any invalid input; resizes cleanly at 1366 × 768 |
 | **6. Enhancements** | 3D tab (exploded / single floor toggle), statistics tab with bar chart, PNG export of plan | Mandatory checklist still passes; 3D boxes match plan positions; statistics match `summarise_building` |
 | **7. QA** | Full test run, regression of manual checklist, clean-venv install test, dead-code and readability pass, docs review | Fresh clone + `uv venv && uv pip install -r requirements.txt && python main.py` works; zero failing tests; requirements matrix all "Done" |
-| **8. Demo prep** | `DEMO_GUIDE.md` (7-min script + backups), `CODE_WALKTHROUGH.md`, Q&A list, limitations, self-score vs 100-point framework | Developer rehearses the full demo twice without help |
+| **8. Demo prep** | `Demo_guide.md` (7-min script + backups), `Code_walkthrough.md`, Q&A list, limitations, self-score vs 100-point framework | Developer rehearses the full demo twice without help |
 
 Rough size target: ~1,200–1,500 lines of source, ~400 lines of tests.
 
@@ -92,12 +92,12 @@ Rough size target: ~1,200–1,500 lines of source, ~400 lines of tests.
 
 ## 7. Phase 1 implementation prompt
 
-> Implement SpatialStudio Phase 1 (Foundation) exactly as defined in `docs/ARCHITECTURE.md` §3–§5 and `docs/IMPLEMENTATION_PLAN.md` §4.
+> Implement SpatialStudio Phase 1 (Foundation) exactly as defined in `docs/Architecture.md` §3–§5 and `docs/Implementation_plan.md` §4.
 >
 > 1. Scaffold `~/Desktop/Projects/SpatialStudio`: `git init`, `.gitignore` (venv, `__pycache__`, `.DS_Store`), `uv venv`, `requirements.txt` with a pinned matplotlib, install it.
 > 2. Write `building.py` with: `SPACE_TYPES`, `SCHEMA_VERSION`, `create_building`, `add_floor`, `add_space`, `edit_space`, `remove_space`, `get_floor`, `find_space`, `next_space_id`, `floor_label`, `parse_number`, `validate_space_fields`, `validate_building`. Validation functions return a list of messages; mutating functions raise `ValueError`. Reject NaN, infinity, booleans, non-positive dimensions, unknown types, empty names, duplicate IDs and levels.
 > 3. Write `geometry.py` with `calculate_area` and `calculate_perimeter` only.
 > 4. Write `tests/test_building.py` (unittest) first, covering: single and multi-floor buildings, different space counts per floor, all 5 types, add/edit/remove, ID uniqueness after delete + add, every invalid input from spec §15, failed edit leaves the space unchanged, and the full Engineering Centre from spec §18 (3 floors, 9 spaces, 100 m² per floor).
-> 5. Run `python -m unittest -v`, record the real output in `docs/TEST_RESULTS.md`.
+> 5. Run `python -m unittest -v`, record the real output in `docs/Test_results.md`.
 > 6. Short comments only, concise docstrings, no classes, functions < 30 lines.
 > 7. Then self-review as an independent senior Python engineer, and give the developer walkthrough: what was built, why, each function's inputs/outputs, Python concepts used, 3 exercises, 5 comprehension questions. Stop and wait for approval before Phase 2.
