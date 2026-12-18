@@ -15,6 +15,7 @@ MAX_FLOOR_NAME = 40
 MAX_SPACE_NAME = 40
 MAX_FLOORS = 20
 MAX_SPACES_PER_FLOOR = 50
+MAX_SIZE = 1_000_000  # metres; keeps sums such as x + width from overflowing
 
 
 # creating and changing a building
@@ -290,12 +291,14 @@ def validate_space_fields(name, space_type, width, length, x, y) -> list[str]:
     for label, value in (("Width", width), ("Length", length)):
         if not is_finite_number(value):
             errors.append(f"{label} must be a finite number.")
-        elif value <= 0:
-            errors.append(f"{label} must be greater than 0.")
+        elif not 0 < value <= MAX_SIZE:
+            errors.append(f"{label} must be greater than 0 and at most {MAX_SIZE:,}.")
 
     for label, value in (("X", x), ("Y", y)):
         if not is_finite_number(value):
             errors.append(f"{label} must be a finite number.")
+        elif abs(value) > MAX_SIZE:
+            errors.append(f"{label} must be between -{MAX_SIZE:,} and {MAX_SIZE:,}.")
 
     return errors
 

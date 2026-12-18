@@ -45,7 +45,7 @@ FORM_FIELDS = [
 def form_text(value) -> str:
     """Format a form value as text and drop trailing zeros from floats."""
     # 6.0 shows as "6", 2.5 stays "2.5"
-    return f"{value:g}" if isinstance(value, float) else str(value)
+    return f"{value:.10g}" if isinstance(value, float) else str(value)
 
 
 class SpatialStudioApp:
@@ -458,6 +458,8 @@ class SpatialStudioApp:
         """Call after every edit: marks unsaved work and redraws."""
         self.unsaved = True
         self.message = message
+        # The clash list is rebuilt, so an old row number would point at a different clash
+        self.selected_clash = None
         self.refresh()
 
     # selecting things
@@ -631,7 +633,7 @@ class SpatialStudioApp:
             "type": "office",
             "width": size,
             "length": size,
-            "x": f"{x:g}",
+            "x": form_text(x),
             "y": "0",
         }
 
@@ -667,11 +669,11 @@ class SpatialStudioApp:
         new_position = suggest_resolution(space_a, space_b)
 
         # Fill in the suggested position but let the user check it and press Apply
-        self.form_vars["x"].set(f"{new_position['x']:g}")
-        self.form_vars["y"].set(f"{new_position['y']:g}")
+        self.form_vars["x"].set(form_text(new_position["x"]))
+        self.form_vars["y"].set(form_text(new_position["y"]))
         self.form_widgets["x"].focus_set()
         self.message = (
-            f"Suggested: move {space_b['name']} to x={new_position['x']:g}, y={new_position['y']:g}. "
+            f"Suggested: move {space_b['name']} to x={form_text(new_position['x'])}, y={form_text(new_position['y'])}. "
             "Edit if needed, then press Apply."
         )
         self.refresh_status()

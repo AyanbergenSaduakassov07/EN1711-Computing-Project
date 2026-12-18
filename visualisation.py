@@ -79,7 +79,7 @@ def draw_floor_plan(
     ax.grid(True, linestyle=":", linewidth=0.6)
     ax.set_axisbelow(True)
     floor_name = floor_label(floor) if floor else f"Level {level}"
-    ax.set_title(f"{building['name']} — {floor_name}")
+    ax.set_title(f"{building['name']} — {floor_name}", parse_math=False)
     draw_plan_legend(ax, show_clash=bool(level_clashes))
 
 
@@ -94,7 +94,7 @@ def draw_space(ax, space: dict, span: float, selected: bool) -> None:
             edgecolor=SELECTED_COLOUR if selected else EDGE_COLOUR,
             linewidth=3 if selected else 1,
             alpha=0.85,
-            gid=space["id"],  # lets a mouse click find the space again
+            gid=space["id"],  # tags the rectangle with its space ID (used by the tests)
         )
     )
     ax.text(
@@ -105,6 +105,7 @@ def draw_space(ax, space: dict, span: float, selected: bool) -> None:
         va="center",
         fontsize=8,
         clip_on=True,
+        parse_math=False,  # a "$" in a room name must not be read as maths
     )
 
 
@@ -222,7 +223,8 @@ def draw_building_3d(
     ax.set_ylabel("Y (m)")
     ax.set_zlabel("Z (m)")
     ax.set_title(
-        f"{building['name']} — 3D view (storey height {STOREY_HEIGHT:g} m, assumed)"
+        f"{building['name']} — 3D view (storey height {STOREY_HEIGHT:g} m, assumed)",
+        parse_math=False,
     )
     handles = [
         Patch(facecolor=TYPE_COLOURS[t], label=t.capitalize()) for t in SPACE_TYPES
