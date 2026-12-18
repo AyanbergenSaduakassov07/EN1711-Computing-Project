@@ -839,7 +839,7 @@ class BuildingApp:
         total = sum(clash["area"] for clash in self.clashes)
         messagebox.showwarning(
             "Clash check",
-            f"{len(self.clashes)} clash(es), {total:.2f} m² overlapping.\n\n"
+            f"{len(self.clashes)} clash(es), {total:.2f} m² in total (each clashing pair counted once).\n\n"
             + "\n".join(lines),
             parent=self.root,
         )

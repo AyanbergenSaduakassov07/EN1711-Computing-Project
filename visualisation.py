@@ -301,7 +301,7 @@ def summary_text(building: dict, summary: dict) -> str:
 
     lines += ["", f"Clashes: {summary['clash_count']}"]
     if summary["clash_count"]:
-        lines.append(f"Overlap: {summary['overlap_area']:.2f} m²")
+        lines.append(f"Overlap (sum of clash pairs): {summary['overlap_area']:.2f} m²")
         lines.append("(overlapping area is counted")
         lines.append(" in both rooms' totals)")
     return "\n".join(lines)
