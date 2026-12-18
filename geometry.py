@@ -135,11 +135,12 @@ def summarise_building(building: dict) -> dict:
     }
 
 
-def suggest_resolution(a: dict, b: dict) -> dict:
+def suggest_resolution(a: dict, b: dict, others: list[dict] | None = None) -> dict:
     """Smallest move of space b (left, right, down or up) that ends its clash with a.
 
     Returns the new {"x", "y"} for b. For Office A (0,0 6x4) and Storage B (4,2 4x3)
-    this is {"x": 6, "y": 2}: 2 m to the right.
+    this is {"x": 6, "y": 2}: 2 m to the right. Moves that would land b on one of
+    the other spaces on the floor are skipped, if a free move exists.
     """
     a_left, a_bottom, a_right, a_top = get_bounds(a)
     b_left, b_bottom, b_right, b_top = get_bounds(b)
@@ -149,5 +150,10 @@ def suggest_resolution(a: dict, b: dict) -> dict:
         (a_top - b_bottom, {"x": b["x"], "y": a_top}),  # up
         (b_top - a_bottom, {"x": b["x"], "y": a_bottom - b["length"]}),  # down
     ]
-    # min keeps the first of equal moves, so right wins a tie
-    return min(moves, key=lambda move: move[0])[1]
+    # sorted is stable, so right still wins a tie
+    moves.sort(key=lambda move: move[0])
+    for _, position in moves:
+        moved = {**b, **position}
+        if not any(calculate_overlap(moved, other) for other in others or []):
+            return position
+    return moves[0][1]  # every direction is blocked, so fall back to the shortest

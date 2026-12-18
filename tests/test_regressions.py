@@ -57,3 +57,19 @@ class TestCountLimits(unittest.TestCase):
                 {"level": level, "name": f"L{level}", "spaces": []}
             )
         self.assertTrue(bld.validate_building(building))
+
+
+class TestResolutionAvoidsOthers(unittest.TestCase):
+    def test_blocked_move_is_skipped(self):
+        from geometry import suggest_resolution
+
+        a = {"x": 0, "y": 0, "width": 6, "length": 4}
+        b = {"x": 4, "y": 2, "width": 4, "length": 3}
+        wall = {
+            "x": 6,
+            "y": 2,
+            "width": 4,
+            "length": 3,
+        }  # sits where the right move lands
+        self.assertEqual(suggest_resolution(a, b), {"x": 6, "y": 2})
+        self.assertNotEqual(suggest_resolution(a, b, [wall]), {"x": 6, "y": 2})

@@ -86,4 +86,4 @@ Short explanations of each part are in `docs/`: `Code_walkthrough.md` goes throu
 - The storey height is fixed at 3 m, an assumption used only in the 3D view.
 - Total area adds up the room areas, so an overlapping region is counted twice while a clash exists. The statistics view says so.
 - There is no undo. Save often.
-- A suggested clash fix can push a space into a third space, so check it before pressing Apply.
+- A suggested clash fix skips directions blocked by another room, but if every direction is blocked it still suggests the shortest move. Unapplied form edits are lost when you select another space.

@@ -663,9 +663,12 @@ class BuildingApp:
             )
             return
         clash = self.clashes[self.selected_clash]
-        _, space_a = bld.find_space(self.building, clash["space_a"])
+        floor, space_a = bld.find_space(self.building, clash["space_a"])
         _, space_b = bld.find_space(self.building, clash["space_b"])
-        new_position = suggest_resolution(space_a, space_b)
+        others = [
+            s for s in floor["spaces"] if s["id"] not in (space_a["id"], space_b["id"])
+        ]
+        new_position = suggest_resolution(space_a, space_b, others)
 
         # Fill in the suggested position but let the user check it and press Apply
         self.form_vars["x"].set(form_text(new_position["x"]))

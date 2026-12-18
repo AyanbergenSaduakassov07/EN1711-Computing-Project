@@ -68,7 +68,7 @@ Start with `.venv/bin/python main.py`. Point out the empty state and the greyed-
 
 - **Why dicts and not classes?** They have the same shape as the file, so no conversion code is needed. Classes are used only where Tk needs them (D-01).
 - **Is O(n²) too slow?** 50 rooms make 1,225 pairs, which takes microseconds. At thousands of rooms you would use a sweep line or an R-tree (D-06).
-- **Why not auto-fix clashes?** A move can create a new clash. The user sees the numbers and decides (D-17).
+- **Why not auto-fix clashes?** The suggestion avoids other rooms, but if all four directions are blocked it cannot do better. The user sees the numbers and decides (D-17).
 - **What if the computer crashes while saving?** The file is written to a temp file and then swapped in with `os.replace`, so the old file survives (D-10).
 - **Why is touching not a clash?** Rooms share walls. Only a positive overlap in both directions counts, and the tolerance absorbs float noise like 0.1 + 0.2.
 - **What would you add next?** Undo, non-rectangular rooms, per-floor height, and drag-to-move.
