@@ -22,11 +22,13 @@ ERROR_COLOUR = "#B00020"
 
 
 def add_row(master, row: int, label: str, widget) -> None:
+    """Place a label and its input widget on the same row."""
     ttk.Label(master, text=label).grid(row=row, column=0, sticky="w", padx=4, pady=3)
     widget.grid(row=row, column=1, sticky="ew", padx=4, pady=3)
 
 
 def error_label(master, variable, row: int) -> None:
+    """Add a red label to display form errors."""
     tk.Label(
         master, textvariable=variable, fg=ERROR_COLOUR, justify="left", wraplength=320
     ).grid(row=row, column=0, columnspan=2, sticky="w", padx=4)
@@ -39,6 +41,7 @@ class NewBuildingDialog(simpledialog.Dialog):
     """
 
     def body(self, master):
+        """Build the fields for the building name, floor count, and space counts."""
         self.name_var = tk.StringVar(value="New Building")
         self.floors_var = tk.StringVar(value="3")
         self.spaces_var = tk.StringVar(value="3")
@@ -68,6 +71,7 @@ class NewBuildingDialog(simpledialog.Dialog):
         return name_entry
 
     def validate(self):
+        """Check the building name and counts and show any errors."""
         errors = validate_name(self.name_var.get(), "Building name", MAX_BUILDING_NAME)
         counts = None
         try:
@@ -83,6 +87,7 @@ class NewBuildingDialog(simpledialog.Dialog):
         return True
 
     def apply(self):
+        """Store the checked name and space counts as the dialog result."""
         self.result = self.values
 
 
@@ -93,6 +98,7 @@ class SpaceForm(simpledialog.Dialog):
     """
 
     def __init__(self, parent, title: str, initial: dict, floors=None, level=None):
+        """Set the starting values and floor choices before opening the form."""
         # simpledialog.Dialog builds the window inside __init__, so set fields first
         self.initial = initial
         self.floors = floors or []
@@ -100,6 +106,7 @@ class SpaceForm(simpledialog.Dialog):
         super().__init__(parent, title)
 
     def body(self, master):
+        """Build the fields for a space and add a floor picker when needed."""
         self.vars = {
             field: tk.StringVar(value=str(value))
             for field, value in self.initial.items()
@@ -151,6 +158,7 @@ class SpaceForm(simpledialog.Dialog):
         return name_entry
 
     def validate(self):
+        """Check the space fields and record the chosen floor if one is shown."""
         try:
             values = parse_space_form(
                 {field: var.get() for field, var in self.vars.items()}
@@ -165,4 +173,5 @@ class SpaceForm(simpledialog.Dialog):
         return True
 
     def apply(self):
+        """Store the checked space details as the dialog result."""
         self.result = self.values
