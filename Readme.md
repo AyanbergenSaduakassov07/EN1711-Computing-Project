@@ -78,7 +78,7 @@ Short explanations of each part are in `docs/`: `Code_walkthrough.md` goes throu
 .venv/bin/python -m unittest -v
 ```
 
-107 tests cover the data model, geometry and clashes, saving and loading, the drawing code, and a smoke test that drives the real window while it is hidden. Results are in `docs/Test_results.md`.
+113 tests cover the data model, geometry and clashes, saving and loading, the drawing code, and a smoke test that drives the real window while it is hidden. Results are in `docs/Test_results.md`.
 
 ## Limitations
 

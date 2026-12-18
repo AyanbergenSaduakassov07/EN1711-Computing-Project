@@ -79,5 +79,28 @@ class TestNullSpaces(unittest.TestCase):
         self.assertTrue(bld.validate_building(building))
 
 
+class TestOddFiles(unittest.TestCase):
+    def test_bom_and_deep_nesting(self):
+        import os
+        import tempfile
+
+        from storage import load_building, save_building
+
+        building = bld.create_building("Bom")
+        bld.add_floor(building)
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "a.json")
+            save_building(building, path)
+            with open(path, encoding="utf-8") as file:
+                text = file.read()
+            with open(path, "w", encoding="utf-8-sig") as file:
+                file.write(text)
+            self.assertEqual(load_building(path)["name"], "Bom")
+            with open(path, "w", encoding="utf-8") as file:
+                file.write("[" * 100_000)
+            with self.assertRaises(ValueError):
+                load_building(path)
+
+
 if __name__ == "__main__":
     unittest.main()

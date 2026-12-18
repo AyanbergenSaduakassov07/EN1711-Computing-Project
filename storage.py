@@ -42,12 +42,16 @@ def load_building(path: str | Path) -> dict:
     valid JSON or not a valid building. Nothing is returned unless the whole
     file is valid, so the caller's current building is never half-replaced.
     """
-    with open(path, encoding="utf-8") as file:
+    with open(path, encoding="utf-8-sig") as file:  # -sig skips the BOM Notepad adds
         try:
             data = json.load(file)
         except json.JSONDecodeError as error:
             raise ValueError(
                 f"The file is not valid JSON (line {error.lineno}, column {error.colno})."
+            ) from None
+        except RecursionError:
+            raise ValueError(
+                "The file is nested too deeply to be a building."
             ) from None
 
     errors = validate_building(data)

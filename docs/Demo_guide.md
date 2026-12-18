@@ -1,7 +1,7 @@
 # EN1711 Computing Project — Demo Guide (≈ 7 minutes)
 
 Before the demo:
-- run `.venv/bin/python -m unittest`, which should print 107 tests OK
+- run `.venv/bin/python -m unittest`, which should print 113 tests OK
 - close other windows
 - keep a terminal open in the project folder
 - keep `examples/` untouched, and save demo work to a new file name
@@ -52,7 +52,7 @@ Start with `.venv/bin/python main.py`. Point out the empty state and the greyed-
 - Data is plain dicts in the same shape as the JSON. `building.py` validates every change before applying it.
 - Clash rule: overlap width and overlap length must both be > 1e-9 m. `itertools.combinations` checks every pair on a floor once.
 - After every change, `refresh()` redraws everything from the one building dict.
-- 107 automated tests, including one that drives the real window while it is hidden.
+- 113 automated tests, including one that drives the real window while it is hidden.
 
 ## Backup plan
 
