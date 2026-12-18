@@ -1,8 +1,48 @@
-# EN1711 Computing Project: Building Spatial Structure
+<div align="center">
 
-Coursework for **EN1711 Engineering Maths and Computation**, Cardiff School of Engineering, Cardiff University (Level 4, 2026/27). This is a student project set by the university, not production software.
+# 🏢 EN1711 Computing Project
 
-## What the brief asked for
+### Building Spatial Structure · Floor Plans · Clash Detection
+
+![Cardiff University](https://img.shields.io/badge/Cardiff_University-School_of_Engineering-D4351C?style=for-the-badge)
+![Module](https://img.shields.io/badge/Module-EN1711-111827?style=for-the-badge)
+![Level](https://img.shields.io/badge/Level_4-2026%2F27-7C3AED?style=for-the-badge)
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+![Tkinter](https://img.shields.io/badge/GUI-Tkinter-0EA5E9?style=flat-square)
+![Matplotlib](https://img.shields.io/badge/Plots-Matplotlib-F97316?style=flat-square)
+![JSON](https://img.shields.io/badge/Storage-JSON-10B981?style=flat-square&logo=json&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-113_passing-22C55E?style=flat-square)
+![Lint](https://img.shields.io/badge/lint-ruff_clean-A855F7?style=flat-square)
+
+<img src="docs/images/plan.png" alt="Floor plan with clashes drawn in red" width="720">
+
+**Build a building. Draw every floor. Find the rooms that collide.**
+
+*Coursework for EN1711 Engineering Maths and Computation, Cardiff School of Engineering. A student project set by the university, not production software.*
+
+</div>
+
+---
+
+## ✨ At a glance
+
+| | |
+|---|---|
+| 🏗️ **Build** | Wizard for floors and spaces: width, length, type and x, y position |
+| 🗺️ **Draw** | Equal-scale 2D floor plan for any floor, colour-coded by type |
+| 💥 **Clash detection** | Finds overlapping rooms, shades them red, lists the area, suggests a fix |
+| 🧊 **3D view** | The whole building stacked floor by floor |
+| 📊 **Statistics** | Area by type and by floor |
+| 💾 **Save and load** | JSON files, validated on open, written safely |
+| 🧪 **Tested** | 113 automated tests, including one that drives the real window |
+
+<div align="center">
+<img src="docs/images/3d.png" alt="3D view" width="48%">
+<img src="docs/images/stats.png" alt="Statistics view" width="48%">
+</div>
+
+## 📋 The brief
 
 A BIM model of a building is, at its simplest, a collection of spaces spread over floors. The program has to let a user:
 
@@ -11,19 +51,33 @@ A BIM model of a building is, at its simplest, a collection of spaces spread ove
 - save and load building designs
 - draw a floor plan of each floor
 - reach all of this from a menu, with commented code split into functions
-- plus **one extra feature** that uses Python we have not covered in the module
+- plus **one extra feature** that uses Python not covered in the module
 
-## What I built
+## 💥 Extra feature: clash detection
 
-A desktop program (Python, Tkinter and Matplotlib) that covers every point above.
+Two spaces on the same floor clash when they overlap. The program:
 
-**Extra feature: clash detection.** Two spaces on the same floor clash when they overlap. The program finds every clash, draws the overlap in red on the plan, lists it with its area, and suggests the smallest move that fixes it. Rooms that only share a wall do not count as a clash.
+1. compares every pair of spaces on a floor once (`itertools.combinations`)
+2. finds the overlap rectangle from the largest left/bottom and smallest right/top edge
+3. draws the overlap in red with its area, and lists it under **Clashes**
+4. suggests the smallest move that clears it, skipping directions blocked by another room
 
-Python used for the extra feature that goes beyond the module: a Tkinter window built as a class, `itertools.combinations` to compare each pair of spaces once, `lambda` functions, list and dict comprehensions, and the `unittest` module.
+Rooms that only share a wall do not count as a clash, and a tiny tolerance (`1e-9`) stops floating point noise from creating false ones.
 
-Also included: a 3D view, a statistics view (area by type and by floor) and PNG export.
+Python used beyond the module: a Tkinter window built as a class, `itertools.combinations`, `lambda`, list and dict comprehensions, and the `unittest` module.
 
-## How to run it
+```mermaid
+flowchart LR
+    A[Open or create building] --> B[Edit a space]
+    B --> C{Valid?}
+    C -- no --> D[Error message, nothing changes]
+    C -- yes --> E[Update building dict]
+    E --> F[Find clashes]
+    F --> G[Redraw plan, list, status]
+    G --> B
+```
+
+## 🚀 Run it
 
 Needs Python 3.10 or newer with Tk (included in the python.org installers).
 
@@ -35,7 +89,7 @@ python3 -m venv .venv
 .venv/bin/python main.py examples/engineering_centre.json  # open a file straight away
 ```
 
-## How to use it
+## 🕹️ How to use it
 
 1. **File → New Building.** Enter a name, the number of floors and the number of spaces. Type one number for the same count on every floor, or a list such as `4, 3, 2`. A form then appears for each space.
 2. Pick a floor or a space in the tree on the left. Click a room on the plan to select it.
@@ -46,7 +100,7 @@ python3 -m venv .venv
 
 All sizes are in metres. The (x, y) position is the bottom-left corner of a space.
 
-Example files in `examples/`:
+### Example files
 
 | File | What it shows |
 |---|---|
@@ -55,7 +109,7 @@ Example files in `examples/`:
 | `building_with_clashes.json` | 2 clashes, plus a toilet that only touches a classroom (not a clash) |
 | `invalid_building.json` | Rejected on open, with the list of problems |
 
-## How the code is organised
+## 🧱 How the code is organised
 
 | File | Job |
 |---|---|
@@ -70,20 +124,30 @@ Example files in `examples/`:
 
 A building is stored as plain dictionaries and lists: building, then floors, then spaces. This is the same shape as the saved file, so saving is one `json.dumps` call and nothing needs converting. Every edit goes through `building.py`, which checks the values first, and then `refresh()` in `ui.py` redraws the whole window from that one building. The screen therefore always matches the data.
 
-Short explanations of each part are in `docs/`: `Code_walkthrough.md` goes through the functions, `Flowchart.md` shows the program flow, `Architecture.md` explains the layout, `Decisions.md` gives the reasons for the main choices, `Requirements_matrix.md` links each requirement to its code and tests, and `Demo_guide.md` is my demo script.
+More in [`docs/`](docs): [Code walkthrough](docs/Code_walkthrough.md) · [Flowchart](docs/Flowchart.md) · [Architecture](docs/Architecture.md) · [Decisions](docs/Decisions.md) · [Requirements matrix](docs/Requirements_matrix.md) · [Demo guide](docs/Demo_guide.md)
 
-## Tests
+## 🧪 Tests
 
 ```bash
 .venv/bin/python -m unittest -v
 ```
 
-113 tests cover the data model, geometry and clashes, saving and loading, the drawing code, and a smoke test that drives the real window while it is hidden. Results are in `docs/Test_results.md`.
+113 tests cover the data model, geometry and clashes, saving and loading, the drawing code, and a smoke test that drives the real window while it is hidden. Results are in [`docs/Test_results.md`](docs/Test_results.md).
 
-## Limitations
+## ⚠️ Limitations
 
 - Spaces are axis-aligned rectangles. There is no rotation, no L-shaped rooms, and no walls, doors or openings.
 - The storey height is fixed at 3 m, an assumption used only in the 3D view.
 - Total area adds up the room areas, so an overlapping region is counted twice while a clash exists. The statistics view says so.
 - There is no undo. Save often.
 - A suggested clash fix skips directions blocked by another room, but if every direction is blocked it still suggests the shortest move. Unapplied form edits are lost when you select another space.
+
+---
+
+<div align="center">
+
+Cardiff University · School of Engineering · EN1711 Engineering Maths and Computation
+
+*Cardiff University and its marks belong to their owners. This repository is an independent student project and is not an official university publication.*
+
+</div>
